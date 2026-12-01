@@ -181,7 +181,7 @@ export default async function AnalisisPage({
         }}
       />
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
         <ControlSegmentado opciones={PESTANAS} activa={filtros.pestana} hrefDe={(v) => hrefDe({ p: v })} />
 
         <div className="mt-4 rounded-md border border-borde bg-superficie-tarjeta px-4 py-3">

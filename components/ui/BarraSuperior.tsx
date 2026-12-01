@@ -1,6 +1,5 @@
 import { BuscadorGlobal } from "./BuscadorGlobal";
 import { MenuDeUsuario, type UsuarioDeBarra } from "./MenuDeUsuario";
-import { SelectorDePais } from "./SelectorDePais";
 
 /**
  * Encabezado de pantalla · §13.5.
@@ -28,7 +27,7 @@ export function BarraSuperior({
   usuario: UsuarioDeBarra;
 }) {
   return (
-    <header className="barra-superior sticky top-0 z-10 flex items-center gap-6 border-b border-borde bg-superficie-pagina px-8 py-4">
+    <header className="barra-superior sticky top-0 z-10 flex items-center gap-3 border-b border-borde bg-superficie-pagina px-4 py-3 lg:gap-6 lg:px-8 lg:py-4">
       <div className="min-w-0">
         <h1 className="truncate text-lg font-semibold text-texto-titulo">{titulo}</h1>
         {subtitulo && (
@@ -36,16 +35,12 @@ export function BarraSuperior({
         )}
       </div>
 
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-4">
         <BuscadorGlobal />
-        {/* En pantallas anchas la oficina se elige en la barra lateral (§75). */}
-        <div className="lg:hidden">
-          <SelectorDePais />
-        </div>
 
         {/* Quién opera y con qué alcance; al pulsarlo se abre la ficha con el
             correo, el alcance completo y el cierre de sesión. */}
-        <div className="border-l border-borde pl-3">
+        <div className="lg:border-l lg:border-borde lg:pl-3">
           <MenuDeUsuario usuario={usuario} />
         </div>
       </div>

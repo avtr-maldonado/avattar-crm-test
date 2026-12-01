@@ -21,7 +21,7 @@ export default function CargandoContactosOrganizacionesId() {
     <div className="flex h-full flex-col">
       <EsqueletoDeEncabezado titulo="Organización" />
       <RegionQueCarga anuncio="Cargando la ficha de la cuenta…">
-        <div className="px-8 py-6">
+        <div className="px-4 py-6 lg:px-8">
           <EsqueletoDeIndicadores cuantos={4} columnas="lg:grid-cols-4" denso />
 
           <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">

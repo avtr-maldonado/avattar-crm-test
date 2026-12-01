@@ -1,82 +1,100 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { clsx } from "clsx";
-import { ContadorRubro } from "./ContadorRubro";
-import { Icono } from "./iconos";
-import type { Rubro } from "./RubrosNavegacion";
+import { useEffect, useRef, useState } from "react";
+import type { SeccionNavegacion } from "./BarraLateral";
+import { RubrosNavegacion } from "./RubrosNavegacion";
 
 /**
- * Navegación para pantallas angostas.
+ * La navegación en pantallas angostas (bajo `lg`, donde la barra lateral no se muestra) · decisiones §78.
  *
- * La barra lateral se oculta bajo `lg` porque 240 px de ancho fijo dejan sin
- * lugar al contenido en una tableta y son imposibles en un teléfono. Esto la
- * reemplaza con una tira horizontal desplazable.
- *
- * §11 · «En pantallas angostas se prioriza, en este orden: agenda del día,
- * ficha de cuenta, registro de actividad, consulta de oportunidad.» Los rubros
- * llegan ya ordenados por quien la usa; aquí no se reordenan.
- *
- * El marcador activo es el mismo punto de la barra lateral, para que sea el
- * mismo lenguaje en los dos tamaños y no haya que aprenderlo dos veces.
+ * Antes era una tira horizontal de rubros que se cortaba en el teléfono: se veían dos o tres y nada
+ * decía que había más. Ahora es una barra con el botón de menú y la marca; el botón abre un panel
+ * lateral con todas las secciones, agrupadas como en la barra lateral y con sus contadores. Se cierra
+ * al elegir un rubro (cambia la ruta), con Escape o tocando fuera (es un `<dialog>` modal).
  */
-export function NavegacionAngosta({ rubros }: { rubros: Rubro[] }) {
+export function NavegacionAngosta({ secciones }: { secciones: SeccionNavegacion[] }) {
   const ruta = usePathname();
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const [abierto, setAbierto] = useState(false);
+
+  // Navegar cierra el panel: el rubro elegido ya está en pantalla.
+  useEffect(() => {
+    dialogo.current?.close();
+  }, [ruta]);
+
+  // Tocar el fondo cierra: el clic cae en el propio <dialog>, no en su contenido. El oyente va al DOM,
+  // como en Panel.cerrarAlFondo (§44).
+  useEffect(() => {
+    const el = dialogo.current;
+    if (!el) return;
+    const alFondo = (e: MouseEvent) => {
+      if (e.target === el) el.close();
+    };
+    el.addEventListener("click", alFondo);
+    return () => el.removeEventListener("click", alFondo);
+  }, []);
+
+  function abrir() {
+    dialogo.current?.showModal();
+    setAbierto(true);
+  }
+
+  // §83 · el menú del teléfono no ofrece las pantallas de escritorio (Objetivos, Análisis…).
+  const visibles = secciones.flatMap((s) => {
+    const rubros = s.rubros.filter((r) => !r.soloEscritorio);
+    return rubros.length > 0 ? [{ ...s, rubros }] : [];
+  });
 
   return (
-    <div className="sticky top-0 z-20 border-b border-navy-800 bg-navy-900 lg:hidden">
-      <div className="flex items-center gap-3 px-4 pb-2 pt-3">
-        <Image
-          src="/marca/avattar-blanco.png"
-          alt="Avattar IT Solutions"
-          width={534}
-          height={200}
-          className="h-5 w-auto"
-        />
-        <span className="border-l border-navy-700 pl-3 text-xs font-semibold tracking-wide text-white">
-          CRM
-        </span>
-      </div>
+    <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-navy-800 bg-navy-900 px-3 py-2 lg:hidden">
+      <button
+        type="button"
+        onClick={abrir}
+        aria-label="Abrir el menú"
+        aria-expanded={abierto}
+        className="grid size-10 place-items-center rounded-sm text-white transition-colors duration-rapido hover:bg-navy-800"
+      >
+        <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+      <Image src="/pwa/icono-192.png" alt="" width={28} height={28} className="size-7 rounded-md" />
+      <span className="text-sm font-extrabold tracking-tight text-white">CRM Avattar</span>
 
-      <nav aria-label="Principal" className="overflow-x-auto">
-        <ul className="flex min-w-max gap-1 px-3 pb-2">
-          {rubros.map((r) => {
-            const activo = ruta === r.href || ruta.startsWith(`${r.href}/`);
-            return (
-              <li key={r.href}>
-                <Link
-                  href={r.href}
-                  aria-current={activo ? "page" : undefined}
-                  className={clsx(
-                    "flex items-center gap-2 whitespace-nowrap rounded-sm px-3 py-1.5 text-sm",
-                    "transition-colors duration-rapido ease-estandar",
-                    activo
-                      ? "bg-navy-800 font-semibold text-white"
-                      : "text-navy-200 hover:bg-navy-800/60",
-                  )}
-                >
-                  <Icono
-                    nombre={r.icono}
-                    className={clsx("size-4", activo ? "text-acento" : "text-navy-400")}
-                  />
-                  {r.etiqueta}
-                  {r.contador && (
-                    <ContadorRubro
-                      valor={r.contador}
-                      className={clsx(
-                        "tabular rounded-pill px-1.5 py-0.5 text-xs font-semibold leading-none",
-                        r.urgente ? "bg-coral/20 text-coral" : "bg-navy-800 text-navy-300",
-                      )}
-                    />
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <dialog
+        ref={dialogo}
+        aria-label="Menú"
+        onClose={() => setAbierto(false)}
+        className="m-0 h-dvh max-h-dvh w-[min(20rem,85vw)] max-w-none bg-navy-900 p-0 text-white backdrop:bg-navy-950/60"
+      >
+        <div className="flex items-center gap-3 px-4 py-4">
+          <Image src="/pwa/icono-192.png" alt="" width={36} height={36} className="size-9 rounded-lg" />
+          <div className="min-w-0 leading-tight">
+            <p className="truncate font-extrabold tracking-tight">CRM Avattar</p>
+            <p className="truncate text-xs text-navy-300">Avattar IT Solutions</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => dialogo.current?.close()}
+            aria-label="Cerrar el menú"
+            className="ml-auto grid size-9 place-items-center rounded-sm text-navy-300 hover:bg-navy-800 hover:text-white"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <nav aria-label="Principal" className="px-3 pb-6">
+          {visibles.map((s, i) => (
+            <div key={s.titulo} className={i > 0 ? "mt-5" : "mt-1"}>
+              <p className="mb-2 px-3 text-xs font-medium uppercase tracking-[0.14em] text-navy-300">{s.titulo}</p>
+              <RubrosNavegacion rubros={s.rubros} movil />
+            </div>
+          ))}
+        </nav>
+      </dialog>
     </div>
   );
 }

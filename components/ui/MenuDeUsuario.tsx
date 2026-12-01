@@ -6,6 +6,7 @@ import type { CountryCode, Role } from "@/lib/dto";
 import { ETIQUETA_ROL, NOMBRE_PAIS } from "@/lib/etiquetas";
 import { Boton } from "./primitivas";
 import { SelectorDeTema } from "./SelectorDeTema";
+import { SelectorDePais } from "./SelectorDePais";
 
 /**
  * Lo que la barra superior sabe de quien está operando. Llega desde la sesión,
@@ -102,7 +103,7 @@ export function MenuDeUsuario({ usuario }: { usuario: UsuarioDeBarra }) {
         >
           {usuario.iniciales}
         </span>
-        <span className="hidden leading-tight sm:block">
+        <span className="hidden leading-tight lg:block">
           <span className="block text-sm font-medium text-texto-titulo">{usuario.nombre}</span>
           <span className="block text-xs text-texto-tenue">{ETIQUETA_ROL[usuario.rol]}</span>
         </span>
@@ -147,6 +148,12 @@ export function MenuDeUsuario({ usuario }: { usuario: UsuarioDeBarra }) {
               {usuario.paises.map((p) => NOMBRE_PAIS[p]).join(", ")}
             </dd>
           </dl>
+
+          {/* §78 · en pantallas angostas la oficina se elige aquí: no cabe en la barra y la lateral no se ve. */}
+          <div className="mx-4 mt-4 border-t border-borde pt-3 lg:hidden">
+            <p className="mb-2 text-xs text-texto-tenue">Oficina activa</p>
+            <SelectorDePais />
+          </div>
 
           {/* §76 · la única preferencia del menú: cómo se ve la app en este navegador. */}
           <div className="mx-4 mt-4 border-t border-borde pt-3">

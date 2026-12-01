@@ -8,6 +8,7 @@ import { Boton } from "@/components/ui/primitivas";
 import { EstadoVacioDePipeline, type VacioDePipeline } from "./VacioDePipeline";
 import { Panel } from "@/components/ui/formulario";
 import { TarjetaOportunidad, type DatosTarjeta } from "./TarjetaOportunidad";
+import { MoverA } from "@/components/ui/MoverA";
 import { envioDeMovimiento, type TarjetaArrastrada } from "./arrastre";
 
 /**
@@ -121,10 +122,15 @@ export function TableroKanban({
    * que viajaban vacíos y el arrastre no hacía nada. Ver `arrastre.ts`.
    */
   function soltarEn(destino: ColumnaKanban) {
-    const datos = envioDeMovimiento(arrastrada, destino.etapaId);
     const tarjeta = arrastrada;
     setArrastrada(null);
     setSobre(null);
+    mover(tarjeta, destino);
+  }
+
+  /** Soltar y «Mover a…» (§78) terminan aquí: un solo camino al servidor. */
+  function mover(tarjeta: TarjetaArrastrada | null, destino: ColumnaKanban) {
+    const datos = envioDeMovimiento(tarjeta, destino.etapaId);
     if (!datos || !tarjeta) return;
 
     // Se guarda para poder nombrar el destino en el panel de requisitos y para
@@ -234,6 +240,18 @@ export function TableroKanban({
                     )}
                   >
                     <TarjetaOportunidad o={o} />
+                    {movible && (
+                      <MoverA
+                        nombre={o.nombre}
+                        actual={c.etapaId}
+                        opciones={columnas.map((x) => ({ valor: x.etapaId, etiqueta: x.nombre }))}
+                        deshabilitado={enviando}
+                        alElegir={(etapaId) => {
+                          const destino = columnas.find((x) => x.etapaId === etapaId);
+                          if (destino) mover({ id: o.id, nombre: o.nombre, etapaId: c.etapaId }, destino);
+                        }}
+                      />
+                    )}
                   </div>
                 );
               })}

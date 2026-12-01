@@ -58,7 +58,35 @@ export function VistaLista({
 
   return (
     <div className="space-y-6">
-      <section className="overflow-x-auto rounded-md border border-borde bg-superficie-tarjeta">
+      {/* §79 · bajo 768 px, renglones apilados en lugar de la tabla de seis columnas. */}
+      <section className="rounded-md border border-borde bg-superficie-tarjeta md:hidden">
+        {ordenadas.length === 0 ? (
+          <p className="px-4 py-8 text-center text-sm text-texto-tenue">Sin actividades por hacer ni hechas en las últimas dos semanas.</p>
+        ) : (
+          <ul className="divide-y divide-borde">
+            {ordenadas.map(({ a, estado }) => (
+              <li key={a.id} className="px-3 py-3">
+                <div className="flex items-start gap-2">
+                  <p className={clsx("min-w-0 flex-1 font-medium", estado === "realizada" ? "text-texto-tenue" : "text-texto-titulo")}>{a.subject}</p>
+                  <PastillaDeEstado estado={estado} />
+                  {editorDe(a)}
+                </div>
+                <p className="tabular mt-1 text-xs text-texto-cuerpo">
+                  {a.type.name} · {f.fecha.format(a.startsAt)} · {rangoDeHoras(a, f)}
+                </p>
+                {mostrarOportunidad && <EnlaceAOportunidad a={a} className="mt-0.5 block truncate text-xs text-texto-tenue hover:text-acento" />}
+                <div className="mt-1.5 flex items-center gap-2 text-xs text-texto-tenue">
+                  <Avatar iniciales={a.user.initials} titulo={a.user.name} />
+                  <span>{a.user.name}</span>
+                </div>
+                <TranscripcionPlegada texto={a.transcript} className="mt-1" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="hidden overflow-x-auto rounded-md border border-borde bg-superficie-tarjeta md:block">
         <table className="w-full min-w-[46rem] border-collapse text-sm">
           <thead className="bg-superficie-sutil">
             <tr className="text-left">
@@ -114,7 +142,26 @@ export function VistaLista({
             <h2 className="text-sm font-semibold text-texto-titulo">Oportunidades sin próximo paso</h2>
             <span className="tabular text-xs text-texto-tenue">{sinProxima.length}</span>
           </div>
-          <table className="w-full min-w-[40rem] border-collapse text-sm">
+          {/* §79 · bajo 768 px, renglones apilados. */}
+          <ul className="divide-y divide-borde md:hidden">
+            {sinProxima.map((o) => (
+              <li key={o.id} className="flex items-center gap-3 px-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <Link href={`/oportunidades/${o.id}`} className="block truncate font-medium text-texto-titulo hover:text-acento">
+                    {o.name}
+                  </Link>
+                  <p className="truncate text-xs text-texto-tenue">
+                    {o.organization.name} · {o.stage.name}
+                  </p>
+                  <p className="tabular mt-0.5 text-xs text-texto-cuerpo">{formatUSD(o.amount)}</p>
+                </div>
+                <Boton href={`/oportunidades/${o.id}`} variante="secundario">
+                  Agendar
+                </Boton>
+              </li>
+            ))}
+          </ul>
+          <table className="hidden w-full min-w-[40rem] border-collapse text-sm md:table">
             <tbody>
               {sinProxima.map((o) => (
                 <tr key={o.id} className="border-t border-borde first:border-t-0">

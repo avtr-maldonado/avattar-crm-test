@@ -233,6 +233,8 @@ components/ui/      primitivas del sistema de diseño · Notificaciones + avisos
                     página toma el id de su formulario y de sus campos de `useId`** (§58): con ids fijos el botón del pie
                     envía el formulario equivocado y «no pasa nada»
                     · AyudaEmergente (<details> con un icono junto a la etiqueta; lo usa el campo «Pronóstico»)
+                    · §78 teléfono: NavegacionAngosta (☰ y panel lateral con `secciones`) · BuscadorGlobal (lupa que cubre la barra bajo `lg`)
+                    · MoverA («Mover a…» con `pointer: coarse` en los Kanban; mismo `mover` que soltar)
                     · BarraDeHerramientas (dos filas: vistas, el botón que muestra u oculta los filtros —cerrados al
                     entrar, §31, con un punto si hay alguno aplicado— y el alta; la usan el pipeline y Actividades → §57)
                     · PanelDeDesglose (el molde único de los popups de desglose: franja de resumen y tabla con la misma

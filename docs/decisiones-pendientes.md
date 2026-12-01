@@ -3680,3 +3680,112 @@ escala `navy-*` (`#0E1D35`) y no cambia; el inicio de sesión tampoco. La primer
 (contenedor `.vista-pipeline`), se retiró. `tests/arquitectura/tema.test.ts` fija los niveles en «Oscuro» y en «Sistema».
 
 **Pendiente:** el control «Kanban · Tabla…» seleccionado conserva su estilo general, no azul.
+
+## 78. Usar el CRM en el teléfono: barra superior, menú y mover sin arrastrar (27 de noviembre de 2026)
+
+**Qué se pidió.** Tras el diagnóstico a 390 px, los pasos 1 a 3: barra superior y buscador, navegación, y mover de etapa
+sin arrastrar.
+
+**Decisión.**
+
+- **Barra superior** (`BarraSuperior`): bajo `lg`, margen de 16 px y solo título, lupa y avatar; el nombre junto al avatar
+  se oculta. **El buscador** (`BuscadorGlobal`) es una lupa que abre el mismo campo y los mismos resultados cubriendo el
+  renglón de la barra (`absolute inset-0` sobre el encabezado: un `fixed` quedaba encerrado en su capa, debajo de la
+  navegación); se cierra con la ✕, Escape, tocando fuera o al elegir. En escritorio no cambia.
+- **Oficina activa en el teléfono:** dentro del menú de usuario (`lg:hidden`); en escritorio sigue en la barra lateral (§75).
+- **Navegación** (`NavegacionAngosta`): en lugar de la tira horizontal cortada, una barra con botón de menú y la marca; el
+  botón abre un panel lateral (`<dialog>` modal) con todas las secciones y sus contadores, como la barra lateral. Se
+  cierra al navegar, con Escape o tocando el fondo. Recibe `secciones`, no la lista plana.
+- **Mover de etapa sin arrastrar** (`MoverA`): un `<select>` nativo «Mover a…» bajo cada tarjeta de los Kanban de
+  Oportunidades y Prospectos, solo con `pointer: coarse` (pantallas táctiles). Usa el mismo camino que soltar (`mover`),
+  así que pasa por las mismas compuertas, avisos y panel de requisitos.
+
+Revisado en Edge emulando un teléfono táctil de 390 px: barra, búsqueda, menú abierto y «Mover a…» enviando la acción.
+
+**Pendiente del diagnóstico:** tablas como tarjetas en el teléfono (paso 4) y el margen de 16 px en el contenido de las
+pantallas, más las etiquetas largas de los indicadores (paso 5).
+
+## 79. Tablas como tarjetas en el teléfono y márgenes angostos (27 de noviembre de 2026)
+
+**Qué se pidió.** Los pasos 4 y 5 del diagnóstico móvil (§78).
+
+**Decisión.**
+
+- **Bajo 768 px (`md`), tarjetas; desde 768 px, la tabla de siempre.** Se reutiliza la tarjeta del Kanban donde existe:
+  - Pipeline en tabla (`TablaOportunidades`): `TarjetaOportunidad` con la etapa encima, que en la tabla era columna.
+  - Prospectos (`TablaDeProspectos`): `TarjetaProspecto` con su casilla de selección (la asignación en grupo sigue) y su
+    menú «…», y debajo la etapa y el primer contacto (este solo si el plazo corre o venció: cumplido se lee igual que la
+    etapa «Contactado»).
+  - Actividades (`VistaLista`): renglones apilados con asunto, estado y lápiz; tipo, fecha y horas; oportunidad y
+    responsable. «Oportunidades sin próximo paso», también apilada, con «Agendar».
+- **Márgenes:** el contenido de las 11 pantallas, sus esqueletos de carga, «sin acceso», el esqueleto de la barra y el
+  estado vacío pasan a 16 px en el teléfono (`px-4 lg:px-8`); en escritorio siguen en 32 px.
+- **Etiquetas de indicadores** (`StatTile`): menos espaciado y un punto menos en el teléfono; «Cierra en el trimestre»
+  pasó de tres renglones a dos.
+
+Revisado en Edge a 390 px: las tres pantallas sin desplazamiento horizontal.
+
+**Queda con desplazamiento horizontal (dentro de su tabla):** Contactos, Productos, Objetivos, Configuración (matriz de
+permisos y rúbrica), Análisis y la cotización. Son de consulta en escritorio; se adaptan si el uso en el teléfono lo pide.
+
+## 80. El Pipeline en el teléfono: solo Kanban y Forecast (27 de noviembre de 2026)
+
+**Qué se pidió.** En el teléfono, dejar en Oportunidades solo las vistas Kanban y Forecast, que son las que se ven bien.
+
+**Decisión.** El selector de vista oculta «Tabla» y «Embudo» bajo 768 px: `ControlSegmentado` acepta `soloEscritorio`
+en una opción (`max-md:hidden`) y el Pipeline lo marca en esas dos. Ningún otro control cambia. Un enlace guardado a
+`?vista=tabla` o `?vista=embudo` abierto en el teléfono sigue mostrando esa vista (el servidor no sabe el ancho); la tabla
+ya se ve como tarjetas (§79).
+
+## 81. Contactos en tarjetas en el teléfono (27 de noviembre de 2026)
+
+**Qué se pidió.** Adaptar a tarjetas las dos vistas de Contactos: Organizaciones y Personas.
+
+**Decisión.** Como en §79, bajo 768 px tarjetas y desde 768 px la tabla de siempre.
+
+- **Organizaciones:** cada tarjeta es un enlace a la ficha: nombre y tipo; giro y ciudad (o la sede) y «Estratégica»;
+  propietario, abiertas con su monto y última actividad.
+- **Personas:** nombre y cargo con sus acciones (editar y compartir, o «Solo lectura»); rol en el comité y empresa; correo
+  y teléfono como enlaces `mailto:` y `tel:`; propietario y con quién se comparte. El bloque del propietario y el de las
+  acciones se arman una vez (`duenoDe`, `accionesDe`) y los usan la tarjeta y la fila.
+- **Corrección de paso (§58):** `EditarPersona` y `AccesoDePersona` armaban el id de su formulario con el id de la persona;
+  montados dos veces (tarjeta y fila), el botón del pie habría enviado el formulario oculto. Ahora lo toman de `useId`.
+
+Sin captura: la pantalla es de servidor y lee la base; revisar en `pnpm dev` con la ventana angosta.
+
+## 82. Productos en tarjetas en el teléfono (27 de noviembre de 2026)
+
+**Qué se pidió.** Adaptar también las tablas de Productos.
+
+**Decisión.** Como en §79 y §81: bajo 768 px tarjetas, desde 768 px la tabla.
+
+- **Catálogo:** nombre; SKU, familia y unidad; modelo de precio y precio de lista; con `VER_COSTO`, una franja con costo,
+  margen y antigüedad del costo (INV-02: sin el permiso esos datos no llegan, y la tarjeta no los pinta). El lápiz de
+  edición se arma una vez (`editorDe`) para la tarjeta y la fila.
+- **Listas de precios:** producto, SKU y familia; estado (vigente, vencida, futura); precio, costo con `VER_COSTO` y vigencia.
+- **De paso (§58):** `EditarProducto` toma el id de su formulario de `useId`, porque se monta dos veces.
+
+Sin captura: la pantalla es de servidor y lee la base.
+
+## 83. El teléfono sin Objetivos ni Análisis; Configuración solo con Usuarios (30 de noviembre de 2026)
+
+**Qué se pidió.** Quitar Objetivos y Análisis del menú del teléfono, porque son de escritorio, y dejar en Configuración
+solo la pestaña Usuarios, en tarjetas.
+
+**Decisión.**
+
+- **Menú:** un `Rubro` puede ser `soloEscritorio`; `NavegacionAngosta` (el ☰ bajo `lg`) no lo ofrece y oculta la sección
+  que se queda vacía. Objetivos y Análisis lo son. La barra lateral de escritorio no cambia.
+- **Configuración en el menú del teléfono:** abre en `?p=usuarios` (`hrefMovil`), y solo para quien tiene
+  `ADMINISTRAR_USUARIOS`: sin el permiso no habría nada que ver ahí en el teléfono.
+- **Pestañas:** una `Pestana` puede ser `soloEscritorio` (`max-md:hidden`); en Configuración lo son todas menos Usuarios.
+  Si se llega a otra pestaña por URL en el teléfono, se ve un estado vacío que lleva a Usuarios (o a Actividades, sin el
+  permiso) y el contenido se oculta.
+- **Usuarios en tarjetas** bajo 768 px: avatar, nombre («tú»), correo y «Editar»; rol, países, vínculo con Microsoft y
+  «Sin acceso» si aplica. El editor se arma una vez (`editorDe`) para tarjeta y fila.
+- **De paso (§58):** `FormularioDeUsuario` toma el id de su formulario de `useId`, porque se monta dos veces.
+
+**Qué no cambia.** Es solo presentación: las rutas `/objetivos`, `/analisis` y las pestañas siguen abiertas por URL para
+quien tiene el permiso, y la autorización es la de siempre.
+
+Sin captura: la pantalla es de servidor y lee la base.

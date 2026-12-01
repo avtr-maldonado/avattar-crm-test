@@ -12,7 +12,7 @@ import { Boton } from "@/components/ui/primitivas";
  */
 export default function Forbidden() {
   return (
-    <div className="grid flex-1 place-items-center px-8 py-16">
+    <div className="grid flex-1 place-items-center px-4 py-16 lg:px-8">
       <div className="max-w-md text-center">
         <p className="eyebrow">Error 403</p>
         <h1 className="mt-2 text-h4 font-semibold text-texto-titulo">

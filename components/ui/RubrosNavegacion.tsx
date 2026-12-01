@@ -34,14 +34,21 @@ export type Rubro = {
   contador?: Promise<number>;
   /** Coral en vez de neutro. Para lo que tiene reloj corriendo. */
   urgente?: boolean;
+  /** No va en el menú del teléfono: la pantalla es de escritorio (§83). */
+  soloEscritorio?: boolean;
+  /** A dónde lleva en el teléfono, si no es `href` (Configuración abre en Usuarios, §83). */
+  hrefMovil?: string;
 };
 
 export function RubrosNavegacion({
   rubros,
   colapsado = false,
+  movil = false,
 }: {
   rubros: Rubro[];
   colapsado?: boolean;
+  /** En el menú del teléfono: usa `hrefMovil` cuando lo hay. */
+  movil?: boolean;
 }) {
   const ruta = usePathname();
 
@@ -55,7 +62,7 @@ export function RubrosNavegacion({
         return (
           <li key={r.href}>
             <Link
-              href={r.href}
+              href={movil ? (r.hrefMovil ?? r.href) : r.href}
               aria-current={activo ? "page" : undefined}
               title={colapsado ? r.etiqueta : undefined}
               className={clsx(

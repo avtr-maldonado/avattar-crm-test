@@ -67,8 +67,9 @@ import { cambiarEtapaAccion } from "./[id]/acciones";
  */
 const VISTAS = [
   { valor: "kanban", etiqueta: "Kanban" },
-  { valor: "tabla", etiqueta: "Tabla" },
-  { valor: "embudo", etiqueta: "Embudo" },
+  // §80 · en el teléfono solo Kanban y Forecast, las dos que se leen bien en una columna.
+  { valor: "tabla", etiqueta: "Tabla", soloEscritorio: true },
+  { valor: "embudo", etiqueta: "Embudo", soloEscritorio: true },
   // «Forecast» y no «Pronóstico»: es la palabra con que el equipo comercial
   // nombra esta vista, y el nombre de una pantalla es de quien la usa (INV-14
   // pide español en la interfaz; este es un préstamo asentado en ventas).
@@ -405,7 +406,7 @@ export default async function PipelinePage({
         }}
       />
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
         {/* Dos filas: arriba qué vista, si se ven los filtros y el alta; abajo
             los filtros, que se pueden ocultar (BarraDeHerramientas). */}
         <BarraDeHerramientas

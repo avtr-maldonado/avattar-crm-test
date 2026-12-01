@@ -2,7 +2,7 @@ import Link from "next/link";
 import { TEXTO_DE_ESTADO, TONO_DE_ESTADO } from "@/lib/agente/etiquetas";
 import { ETIQUETA_BANDERA, tonoDeRiesgo } from "@/lib/etiquetas";
 import { Avatar, Pastilla } from "@/components/ui/primitivas";
-import type { DatosTarjeta } from "./TarjetaOportunidad";
+import { TarjetaOportunidad, type DatosTarjeta } from "./TarjetaOportunidad";
 
 /**
  * Vista de tabla · §11 P-01.
@@ -23,7 +23,17 @@ export function TablaOportunidades({
   etapaDe: Record<string, string>;
 }) {
   return (
-    <div className="overflow-x-auto rounded-md border border-borde">
+    <>
+      {/* §79 · bajo 768 px la tabla no cabe: la tarjeta del Kanban, con la etapa encima (era columna). */}
+      <ul className="space-y-2 md:hidden">
+        {oportunidades.map((o) => (
+          <li key={o.id}>
+            <p className="mb-1 text-xs text-texto-tenue">{etapaDe[o.id]}</p>
+            <TarjetaOportunidad o={o} />
+          </li>
+        ))}
+      </ul>
+    <div className="hidden overflow-x-auto rounded-md border border-borde md:block">
       <table className="w-full border-collapse text-sm">
         <thead className="sticky top-0 bg-superficie-sutil">
           <tr className="text-left">
@@ -119,6 +129,7 @@ export function TablaOportunidades({
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

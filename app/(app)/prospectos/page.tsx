@@ -180,7 +180,7 @@ export default async function ProspectosPage({ searchParams }: { searchParams: P
         usuario={{ nombre: session.name, correo: session.email, iniciales: iniciales(session.name), rol: session.role, paises: session.countryCodes }}
       />
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
         <BarraDeHerramientas
           id="filtros-de-prospectos"
           vistas={

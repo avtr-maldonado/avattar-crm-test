@@ -22,7 +22,7 @@ export default function CargandoOportunidades() {
     <div className="flex h-full flex-col">
       <EsqueletoDeEncabezado titulo="Oportunidades" />
       <RegionQueCarga anuncio="Cargando el pipeline…">
-        <div className="px-8 py-6">
+        <div className="px-4 py-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <Esqueleto className="h-9 w-56 rounded-sm" />
             <span aria-hidden className="hidden h-6 w-px bg-borde sm:block" />

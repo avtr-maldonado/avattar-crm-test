@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import type { ResultadoAccion } from "@/lib/acciones";
 import { problemaDe } from "@/lib/acciones";
 import type { CountryCode, Role } from "@/lib/dto";
@@ -105,7 +105,8 @@ export function FormularioDeUsuario(props: Props) {
   // Lo que se muestra: el resultado muere al cerrar el panel (§51).
   const resultado = useResultadoVivo(resultadoCrudo, abierto);
 
-  const idFormulario = `usuario-${props.modo}-${usuario?.id ?? pendiente?.authUserId ?? "nuevo"}`;
+  // §58 · `useId`: en Configuración el panel se monta dos veces (tarjeta y fila, §83).
+  const idFormulario = `usuario-${props.modo}-${useId().replace(/:/g, "")}`;
   const campo = (nombre: string) => `${idFormulario}-${nombre}`;
 
   const titulo =

@@ -121,7 +121,7 @@ export default async function ContactosPage({
         }}
       />
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
         {/* El mismo control que las vistas de P-01: una pestaña es una vista de
             los mismos contactos, y el alta va en la misma fila, como allá. */}
         <div className="flex flex-wrap items-center gap-3">
@@ -177,7 +177,42 @@ export default async function ContactosPage({
             />
           </div>
         ) : (
-          <div className="mt-6 overflow-x-auto rounded-md border border-borde">
+          <>
+          {/* §81 · bajo 768 px, una tarjeta por cuenta que lleva a su ficha; la tabla, desde 768 px. */}
+          <ul className="mt-6 space-y-2 md:hidden">
+            {organizaciones.map((o) => (
+              <li key={o.id}>
+                <Link
+                  href={`/contactos/organizaciones/${o.id}`}
+                  className="block rounded-md border border-borde bg-superficie-tarjeta px-3 py-2.5 transition-colors duration-rapido hover:bg-superficie-sutil"
+                >
+                  <div className="flex items-start gap-2">
+                    <p className="min-w-0 flex-1 font-medium text-texto-titulo">{o.name}</p>
+                    <Pastilla>{ETIQUETA_TIPO[o.type]}</Pastilla>
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-texto-tenue">
+                    <span>
+                      {[o.industry, o.city].filter(Boolean).join(" · ") ||
+                        (o.countryCode ? `Sede en ${NOMBRE_PAIS[o.countryCode]}` : "")}
+                    </span>
+                    {o.isStrategic && <Pastilla tono="acento">Estratégica</Pastilla>}
+                  </div>
+                  <div className="mt-2 flex items-center gap-2 text-xs">
+                    <Avatar iniciales={o.owner.initials} titulo={o.owner.name} />
+                    <span className="tabular text-texto-cuerpo">
+                      {o.indicadores.abiertas > 0
+                        ? `${o.indicadores.abiertas} ${o.indicadores.abiertas === 1 ? "abierta" : "abiertas"} · ${formatUSD(o.indicadores.pipelineAbierto)}`
+                        : "Sin abiertas"}
+                    </span>
+                    <span className="tabular ml-auto text-texto-tenue">
+                      <UltimaActividad fecha={o.indicadores.ultimaActividad} ahora={ahora} />
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 hidden overflow-x-auto rounded-md border border-borde md:block">
             <table className="w-full border-collapse text-sm">
               <thead className="bg-superficie-sutil">
                 <tr className="text-left">
@@ -249,6 +284,7 @@ export default async function ContactosPage({
               </tbody>
             </table>
           </div>
+          </>
         )}
         </>
         )}
@@ -290,8 +326,110 @@ function TablaDePersonas({
     );
   }
 
+  /** El propietario y por qué la ves: igual en la tarjeta y en la fila. */
+  function duenoDe(p: (typeof personas)[number]) {
+    const administra = administraPersona(session, p);
+    const esMia = p.ownerId === session.userId;
+    const compartidaConmigo = p.shares.find((s) => s.userId === session.userId);
+    return (
+      <div className="flex items-center gap-2">
+        <Avatar iniciales={p.owner.initials} titulo={p.owner.name} />
+        <div className="min-w-0">
+          <p className="text-sm text-texto-cuerpo">{esMia ? "Tú" : p.owner.name}</p>
+          {/* Por qué la ves, o con cuántos la compartes: se dice sin abrir nada. */}
+          {compartidaConmigo ? (
+            <p className="text-xs text-texto-tenue">Compartida contigo por {compartidaConmigo.sharedBy.name}</p>
+          ) : administra && p.shares.length > 0 ? (
+            <p className="text-xs text-texto-tenue">
+              Compartida con {p.shares.length} {p.shares.length === 1 ? "persona" : "personas"}
+            </p>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  /** Editar y compartir para quien la administra; lo demás es lectura. */
+  function accionesDe(p: (typeof personas)[number]) {
+    if (!administraPersona(session, p)) {
+      return (
+        <span className="text-xs text-texto-tenue" title="Te la compartieron para consultarla, o la ves por tu oportunidad en la cuenta.">
+          Solo lectura
+        </span>
+      );
+    }
+    return (
+      <div className="flex items-center justify-end gap-1">
+        <EditarPersona
+          persona={{
+            id: p.id,
+            name: p.name,
+            jobTitle: p.jobTitle,
+            email: p.email,
+            phone: p.phone,
+            committeeRoleId: p.committeeRole?.id ?? null,
+          }}
+          rolesDeComite={rolesDeComite}
+          accion={editarPersonaAccion}
+          variante="fantasma"
+        />
+        <AccesoDePersona
+          persona={{
+            id: p.id,
+            name: p.name,
+            ownerId: p.ownerId,
+            compartidaCon: p.shares.map((s) => s.userId),
+          }}
+          usuarios={usuarios}
+          accion={guardarAccesoDePersonaAccion}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="mt-6 overflow-x-auto rounded-md border border-borde">
+    <>
+    {/* §81 · bajo 768 px, una tarjeta por persona; correo y teléfono como enlaces que abren el correo o la llamada. */}
+    <ul className="mt-6 space-y-2 md:hidden">
+      {personas.map((p) => (
+        <li key={p.id} className="rounded-md border border-borde bg-superficie-tarjeta px-3 py-2.5">
+          <div className="flex items-start gap-2">
+            <Avatar iniciales={p.initials} titulo={p.name} />
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-texto-titulo">{p.name}</p>
+              {p.jobTitle && <p className="text-xs text-texto-tenue">{p.jobTitle}</p>}
+            </div>
+            {accionesDe(p)}
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+            {p.committeeRole ? (
+              <Pastilla tono="acento">{p.committeeRole.name}</Pastilla>
+            ) : (
+              <span className="text-texto-tenue">Sin rol en el comité</span>
+            )}
+            <Link href={`/contactos/organizaciones/${p.organization.id}`} className="text-texto-cuerpo hover:text-acento">
+              {p.organization.name}
+            </Link>
+          </div>
+          {(p.email || p.phone) && (
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+              {p.email && (
+                <a href={`mailto:${p.email}`} className="truncate text-texto-enlace hover:underline">
+                  {p.email}
+                </a>
+              )}
+              {p.phone && (
+                <a href={`tel:${p.phone.replace(/[^+\d]/g, "")}`} className="tabular text-texto-enlace hover:underline">
+                  {p.phone}
+                </a>
+              )}
+            </div>
+          )}
+          <div className="mt-2 border-t border-borde pt-2">{duenoDe(p)}</div>
+        </li>
+      ))}
+    </ul>
+    <div className="mt-6 hidden overflow-x-auto rounded-md border border-borde md:block">
       <table className="w-full border-collapse text-sm">
         <thead className="bg-superficie-sutil">
           <tr className="text-left">
@@ -305,11 +443,7 @@ function TablaDePersonas({
           </tr>
         </thead>
         <tbody>
-          {personas.map((p) => {
-            const administra = administraPersona(session, p);
-            const esMia = p.ownerId === session.userId;
-            const compartidaConmigo = p.shares.find((s) => s.userId === session.userId);
-            return (
+          {personas.map((p) => (
             <tr
               key={p.id}
               className="border-t border-borde transition-colors duration-rapido hover:bg-superficie-sutil"
@@ -340,63 +474,14 @@ function TablaDePersonas({
               </td>
               <td className="px-3 py-2.5 text-texto-tenue">{p.email ?? "—"}</td>
               <td className="tabular px-3 py-2.5 text-texto-tenue">{p.phone ?? "—"}</td>
-              <td className="px-3 py-2.5">
-                <div className="flex items-center gap-2">
-                  <Avatar iniciales={p.owner.initials} titulo={p.owner.name} />
-                  <div className="min-w-0">
-                    <p className="text-sm text-texto-cuerpo">{esMia ? "Tú" : p.owner.name}</p>
-                    {/* Por qué la ves, o con cuántos la compartes: la fila lo dice sin abrir nada. */}
-                    {compartidaConmigo ? (
-                      <p className="text-xs text-texto-tenue">
-                        Compartida contigo por {compartidaConmigo.sharedBy.name}
-                      </p>
-                    ) : administra && p.shares.length > 0 ? (
-                      <p className="text-xs text-texto-tenue">
-                        Compartida con {p.shares.length} {p.shares.length === 1 ? "persona" : "personas"}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              </td>
-              <td className="px-3 py-2.5 text-right">
-                {administra ? (
-                  <div className="flex items-center justify-end gap-1">
-                    <EditarPersona
-                      persona={{
-                        id: p.id,
-                        name: p.name,
-                        jobTitle: p.jobTitle,
-                        email: p.email,
-                        phone: p.phone,
-                        committeeRoleId: p.committeeRole?.id ?? null,
-                      }}
-                      rolesDeComite={rolesDeComite}
-                      accion={editarPersonaAccion}
-                      variante="fantasma"
-                    />
-                    <AccesoDePersona
-                      persona={{
-                        id: p.id,
-                        name: p.name,
-                        ownerId: p.ownerId,
-                        compartidaCon: p.shares.map((s) => s.userId),
-                      }}
-                      usuarios={usuarios}
-                      accion={guardarAccesoDePersonaAccion}
-                    />
-                  </div>
-                ) : (
-                  <span className="text-xs text-texto-tenue" title="Te la compartieron para consultarla, o la ves por tu oportunidad en la cuenta.">
-                    Solo lectura
-                  </span>
-                )}
-              </td>
+              <td className="px-3 py-2.5">{duenoDe(p)}</td>
+              <td className="px-3 py-2.5 text-right">{accionesDe(p)}</td>
             </tr>
-            );
-          })}
+          ))}
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

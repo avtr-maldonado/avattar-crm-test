@@ -7,6 +7,7 @@ import type { ResultadoAccion } from "@/lib/acciones";
 import { ETIQUETA_DE_ETAPA } from "@/lib/domain/leadStages";
 import { avisar, avisarSiCorresponde } from "@/components/ui/avisos";
 import { TarjetaProspecto } from "./TarjetaProspecto";
+import { MoverA } from "@/components/ui/MoverA";
 import type { DatosDeProspecto } from "./formato";
 
 export type ColumnaDeProspectos = { etapa: LeadStage; prospectos: DatosDeProspecto[] };
@@ -50,6 +51,11 @@ export function KanbanDeProspectos({
     const tarjeta = arrastrada;
     setArrastrada(null);
     setSobre(null);
+    mover(tarjeta, etapa);
+  }
+
+  /** Soltar y «Mover a…» (§78) terminan aquí: un solo camino al servidor. */
+  function mover(tarjeta: { id: string; etapa: LeadStage } | null, etapa: LeadStage) {
     if (!tarjeta || tarjeta.etapa === etapa) return;
     const form = new FormData();
     form.set("leadId", tarjeta.id);
@@ -112,6 +118,15 @@ export function KanbanDeProspectos({
                 )}
               >
                 <TarjetaProspecto p={p} />
+                {puedeMover && (
+                  <MoverA
+                    nombre={p.contacto}
+                    actual={c.etapa}
+                    opciones={columnas.map((x) => ({ valor: x.etapa, etiqueta: ETIQUETA_DE_ETAPA[x.etapa] }))}
+                    deshabilitado={enviando}
+                    alElegir={(etapa) => mover({ id: p.id, etapa: c.etapa }, etapa as LeadStage)}
+                  />
+                )}
               </div>
             ))}
             {c.prospectos.length === 0 && (

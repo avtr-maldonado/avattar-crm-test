@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import type { ResultadoAccion } from "@/lib/acciones";
 import { avisar, avisarSiCorresponde } from "@/components/ui/avisos";
 import { Boton } from "@/components/ui/primitivas";
@@ -88,7 +88,8 @@ export function EditarProducto({
   const problemas = useProblemas(resultado);
   const alEnviar = useEnvioQueConserva(enviar);
 
-  const idFormulario = `producto-${producto?.id ?? "nuevo"}`;
+  // §58 · `useId`: en Productos el panel se monta dos veces (tarjeta y fila, §82).
+  const idFormulario = `producto-${useId().replace(/:/g, "")}`;
   // Los dos vacíos = sin lista (§22): precio y costo se fijan en cada cotización.
 
   return (

@@ -83,13 +83,19 @@ export default async function AppLayout({
     },
     // Sin contador: un objetivo no es un pendiente que se resuelve, y un número
     // al lado se leería como «tienes 4 cosas que atender».
-    ...(veOportunidades ? [{ href: "/objetivos", etiqueta: "Objetivos", icono: "objetivos" as const }] : []),
+    // §83 · Objetivos y Análisis son de escritorio: no van en el menú del teléfono.
+    ...(veOportunidades ? [{ href: "/objetivos", etiqueta: "Objetivos", icono: "objetivos" as const, soloEscritorio: true }] : []),
     ...(can(session, "VER_ANALISIS")
-      ? [{ href: "/analisis", etiqueta: "Análisis", icono: "analisis" as const }]
+      ? [{ href: "/analisis", etiqueta: "Análisis", icono: "analisis" as const, soloEscritorio: true }]
       : []),
   ];
 
-  const sistema = SISTEMA;
+  // §83 · en el teléfono Configuración solo tiene Usuarios: abre ahí, y quien no los administra no la ve.
+  const sistema: Rubro[] = SISTEMA.map((r) => ({
+    ...r,
+    hrefMovil: "/configuracion?p=usuarios",
+    soloEscritorio: !can(session, "ADMINISTRAR_USUARIOS"),
+  }));
 
   const secciones: SeccionNavegacion[] = [
     { titulo: "Marketing", rubros: marketing },
@@ -119,7 +125,7 @@ export default async function AppLayout({
         <BarraLateral secciones={secciones} usuario={usuario} colapsadoInicial={colapsado} />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <NavegacionAngosta rubros={[...marketing, ...comercial, ...sistema]} />
+          <NavegacionAngosta secciones={secciones} />
           {children}
         </div>
 

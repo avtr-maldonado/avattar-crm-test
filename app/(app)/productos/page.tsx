@@ -75,7 +75,7 @@ export default async function ProductosPage({
         }}
       />
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <StatTile denso
             etiqueta="SKU activos"
@@ -183,8 +183,83 @@ function TabCatalogo({
     accion: typeof editarProductoAccion;
   } | null;
 }) {
+  function editorDe(p: (typeof productos)[number]) {
+    if (!edicion) return null;
+    const precio = p.prices[0];
+    return (
+      <EditarProducto
+        producto={{
+          id: p.id,
+          sku: p.sku,
+          name: p.name,
+          description: p.description,
+          familyId: p.family.id,
+          unit: p.unit,
+          priceModel: p.priceModel,
+          active: p.active,
+          listPrice: precio ? toClient(precio.listPrice) : "",
+          standardCost: precio && "standardCost" in precio ? toClient(precio.standardCost) : null,
+        }}
+        familias={edicion.familias}
+        puedeVerCosto={verCosto}
+        accion={edicion.accion}
+      />
+    );
+  }
+
   return (
-    <div className="overflow-x-auto rounded-md border border-borde">
+    <>
+    {/* §82 · bajo 768 px, una tarjeta por producto. El costo, el margen y su antigüedad, solo con
+        VER_COSTO, como en la tabla (INV-02: sin el permiso ni siquiera llegan). */}
+    <ul className="space-y-2 md:hidden">
+      {productos.map((p) => {
+        const precio = p.prices[0];
+        const dias = verCosto ? diasDesde(costoActualizado(p), ahora) : 0;
+        const obsoleto = dias > DIAS_COSTO_OBSOLETO;
+        return (
+          <li key={p.id} className="rounded-md border border-borde bg-superficie-tarjeta px-3 py-2.5">
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-texto-titulo">{p.name}</p>
+                <p className="text-xs text-texto-tenue">
+                  <span className="font-mono">{p.sku}</span> · {p.family.name} · por {p.unit}
+                </p>
+              </div>
+              {editorDe(p)}
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <Pastilla>{ETIQUETA_MODELO[p.priceModel]}</Pastilla>
+              <span className="tabular text-sm font-medium text-texto-titulo">
+                {precio ? formatUSD(precio.listPrice) : <SinPrecio />}
+              </span>
+            </div>
+            {verCosto && (
+              <dl className="mt-2 grid grid-cols-3 gap-2 border-t border-borde pt-2 text-xs">
+                <div>
+                  <dt className="text-texto-tenue">Costo</dt>
+                  <dd className="tabular text-texto-cuerpo">
+                    {precio && "standardCost" in precio ? formatUSD(precio.standardCost) : <SinPrecio />}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-texto-tenue">Margen</dt>
+                  <dd className="tabular text-texto-cuerpo">
+                    <MargenDeLista precio={precio} obsoleto={obsoleto} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-texto-tenue">Costo actualizado</dt>
+                  <dd className="tabular text-texto-cuerpo">
+                    <Antiguedad dias={dias} obsoleto={obsoleto} />
+                  </dd>
+                </div>
+              </dl>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+    <div className="hidden overflow-x-auto rounded-md border border-borde md:block">
       <table className="w-full border-collapse text-sm">
         <thead className="bg-superficie-sutil">
           <tr className="text-left">
@@ -239,34 +314,14 @@ function TabCatalogo({
                     <Antiguedad dias={dias} obsoleto={obsoleto} />
                   </td>
                 )}
-                {edicion && (
-                  <td className="px-3 py-2.5 text-right">
-                    <EditarProducto
-                      producto={{
-                        id: p.id,
-                        sku: p.sku,
-                        name: p.name,
-                        description: p.description,
-                        familyId: p.family.id,
-                        unit: p.unit,
-                        priceModel: p.priceModel,
-                        active: p.active,
-                        listPrice: precio ? toClient(precio.listPrice) : "",
-                        standardCost:
-                          precio && "standardCost" in precio ? toClient(precio.standardCost) : null,
-                      }}
-                      familias={edicion.familias}
-                      puedeVerCosto={verCosto}
-                      accion={edicion.accion}
-                    />
-                  </td>
-                )}
+                {edicion && <td className="px-3 py-2.5 text-right">{editorDe(p)}</td>}
               </tr>
             );
           })}
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
@@ -342,7 +397,44 @@ function TabListas({
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-md border border-borde">
+      {/* §82 · bajo 768 px, una tarjeta por vigencia; el costo solo con VER_COSTO. */}
+      <ul className="space-y-2 md:hidden">
+        {vigencias.map((v) => {
+          const vigente = v.validFrom <= ahora && v.validTo >= ahora;
+          return (
+            <li key={v.id} className="rounded-md border border-borde bg-superficie-tarjeta px-3 py-2.5">
+              <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-texto-titulo">{v.product.name}</p>
+                  <p className="text-xs text-texto-tenue">
+                    <span className="font-mono">{v.product.sku}</span> · {v.product.family.name} · por {v.product.unit}
+                  </p>
+                </div>
+                {vigente ? (
+                  <Pastilla tono="exito">Vigente</Pastilla>
+                ) : v.validTo < ahora ? (
+                  <Pastilla>Vencida</Pastilla>
+                ) : (
+                  <Pastilla tono="acento">Futura</Pastilla>
+                )}
+              </div>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs">
+                <span className="tabular text-sm font-medium text-texto-titulo">{formatUSD(v.listPrice)}</span>
+                {verCosto && (
+                  <span className="tabular text-texto-cuerpo">
+                    costo {"standardCost" in v ? formatUSD(v.standardCost) : <SinPrecio />}
+                  </span>
+                )}
+                <span className="tabular ml-auto text-texto-tenue">
+                  {FECHA.format(v.validFrom)} — {FECHA.format(v.validTo)}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-md border border-borde md:block">
         <table className="w-full border-collapse text-sm">
           <thead className="bg-superficie-sutil">
             <tr className="text-left">

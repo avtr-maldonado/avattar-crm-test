@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "next/link";
+import { TarjetaProspecto } from "./TarjetaProspecto";
 import { useState } from "react";
 import clsx from "clsx";
 import type { ResultadoAccion } from "@/lib/acciones";
@@ -88,7 +89,36 @@ export function TablaDeProspectos({
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-md border border-borde bg-superficie-tarjeta">
+      {/* §79 · bajo 768 px: la tarjeta del Kanban con su casilla para asignar en grupo y su menú, y
+          debajo la etapa y el primer contacto, que la tarjeta no trae. */}
+      <ul className="space-y-2 md:hidden">
+        {filas.map((f) => (
+          <li key={f.id} className="flex items-start gap-2">
+            {f.puede.asignar ? (
+              <input
+                type="checkbox"
+                aria-label={`Seleccionar a ${f.contacto}`}
+                checked={seleccion.has(f.id)}
+                onChange={() => alternar(f.id)}
+                className="mt-3 size-4 shrink-0 rounded-xs border-borde-fuerte text-acento focus:shadow-ring"
+              />
+            ) : (
+              <span aria-hidden className="w-4 shrink-0" />
+            )}
+            <div className="min-w-0 flex-1">
+              <TarjetaProspecto p={f} />
+              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                <PastillaDeEtapa etapa={f.etapa} />
+                {/* Cumplido se lee igual que la etapa «Contactado»: solo se muestra si el plazo corre. */}
+                {f.sla !== "cumplido" && <PastillaDeSla estado={f.sla} />}
+              </div>
+            </div>
+            <MenuDeAcciones etiqueta={`Acciones de ${f.contacto}`} acciones={accionesDe(f)} />
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-md border border-borde bg-superficie-tarjeta md:block">
         <table className="w-full min-w-[64rem] border-collapse text-sm">
           <thead className="bg-superficie-sutil">
             <tr className="text-left">

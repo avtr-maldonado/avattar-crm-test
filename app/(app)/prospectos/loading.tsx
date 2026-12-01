@@ -6,7 +6,7 @@ export default function CargandoProspectos() {
     <div className="flex h-full flex-col">
       <EsqueletoDeEncabezado titulo="Prospectos" />
       <RegionQueCarga anuncio="Cargando los prospectos…">
-        <div className="px-8 py-6">
+        <div className="px-4 py-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <Esqueleto className="h-9 w-40 rounded-sm" />
             <Esqueleto className="h-9 w-44 rounded-sm" />

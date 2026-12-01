@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import type { ResultadoAccion } from "@/lib/acciones";
 
 /** Alta y edición comparten formulario, así que comparten tipo de resultado. */
@@ -97,7 +97,9 @@ export function EditarPersona({
   // Lo que se muestra: el resultado muere al cerrar el panel (§51).
   const resultado = useResultadoVivo(resultadoCrudo, abierto);
 
-  const idFormulario = `persona-${persona?.id ?? organizationId ?? "nueva"}`;
+  // §58 · `useId`, no el id de la persona: en Contactos el panel se monta dos veces (tarjeta en el
+  // teléfono y fila en escritorio, §81), y con ids fijos el botón del pie enviaría el formulario oculto.
+  const idFormulario = `persona-${useId().replace(/:/g, "")}`;
 
   // Búsqueda local: la lista ya está en la pantalla, no hay a qué viajar.
   const buscarCuenta = async (texto: string): Promise<Sugerencia[]> => {

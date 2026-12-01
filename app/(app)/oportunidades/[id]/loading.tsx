@@ -23,7 +23,7 @@ export default function CargandoOportunidadesId() {
     <div className="flex h-full flex-col">
       <EsqueletoDeEncabezado titulo="Oportunidad" />
       <RegionQueCarga anuncio="Cargando la oportunidad…">
-        <div className="px-8 py-6">
+        <div className="px-4 py-6 lg:px-8">
           {/* La barra de etapas: lo primero que se mira al abrir una oportunidad. */}
           <div className="flex gap-[3px]">
             {Array.from({ length: 5 }, (_, i) => (

@@ -23,6 +23,8 @@ export type Pestana = {
   contador?: number;
   /** El incremento en que llega. Si está, la pestaña se ve pero no navega. */
   llegaEn?: string;
+  /** No se pinta bajo 768 px: la pestaña es de escritorio (§83). */
+  soloEscritorio?: boolean;
 };
 
 export function Pestanas({
@@ -52,7 +54,7 @@ export function Pestanas({
 
           if (p.llegaEn) {
             return (
-              <li key={p.clave}>
+              <li key={p.clave} className={clsx(p.soloEscritorio && "max-md:hidden")}>
                 <span
                   title={`Disponible en ${p.llegaEn}`}
                   className="inline-flex cursor-not-allowed items-center whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm text-texto-tenue opacity-55"
@@ -64,7 +66,7 @@ export function Pestanas({
           }
 
           return (
-            <li key={p.clave}>
+            <li key={p.clave} className={clsx(p.soloEscritorio && "max-md:hidden")}>
               <Link
                 href={hrefDe(p.clave)}
                 aria-current={esActiva ? "page" : undefined}

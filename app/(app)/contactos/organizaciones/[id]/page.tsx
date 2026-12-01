@@ -134,7 +134,7 @@ export default async function FichaDeOrganizacionPage({
         }}
       />
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-2">
           <Pastilla tono="acento">{ETIQUETA_TIPO[cuenta.type]}</Pastilla>
           {cuenta.isStrategic && <Pastilla tono="acento">Cuenta estratégica</Pastilla>}

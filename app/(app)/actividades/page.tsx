@@ -225,7 +225,7 @@ export default async function ActividadesPage({
         }}
       />
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
         {/* La misma barra que el pipeline (§57): arriba la vista y el responsable
             —las dos son recortes de lo mismo y las dos viven en la URL—, el botón
             de filtros y el alta; abajo los filtros, cerrados al entrar, con un

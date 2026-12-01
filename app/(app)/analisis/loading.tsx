@@ -20,7 +20,7 @@ export default function CargandoAnalisis() {
     <div className="flex h-full flex-col">
       <EsqueletoDeEncabezado titulo="Análisis" />
       <RegionQueCarga anuncio="Cargando análisis…">
-        <div className="px-8 py-6">
+        <div className="px-4 py-6 lg:px-8">
           <EsqueletoDeTarjeta renglones={6} />
         </div>
       </RegionQueCarga>

@@ -13,7 +13,7 @@ import type { Role } from "@/lib/dto";
 import { formatPercent, toClient } from "@/lib/money";
 import { ETIQUETA_ROL, iniciales, NOMBRE_PAIS } from "@/lib/etiquetas";
 import { BarraSuperior } from "@/components/ui/BarraSuperior";
-import { Avatar, Pastilla } from "@/components/ui/primitivas";
+import { Avatar, Boton, EstadoVacio, Pastilla } from "@/components/ui/primitivas";
 import { Pestanas, type Pestana } from "@/components/oportunidad/Pestanas";
 import { FormularioDeUsuario } from "@/components/admin/FormularioDeUsuario";
 import { MatrizDePermisos } from "@/components/admin/MatrizDePermisos";
@@ -122,10 +122,31 @@ export default async function ConfiguracionPage({
         }}
       />
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
-        <Pestanas pestanas={pestanas} activa={activa} hrefDe={(clave) => `/configuracion?p=${clave}`} />
+      <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
+        {/* §83 · en el teléfono solo Usuarios; las demás pestañas son de escritorio. */}
+        <Pestanas
+          pestanas={pestanas.map((p) => ({ ...p, soloEscritorio: p.clave !== "usuarios" }))}
+          activa={activa}
+          hrefDe={(clave) => `/configuracion?p=${clave}`}
+        />
 
-        <div className="mt-6">
+        {activa !== "usuarios" && (
+          <div className="mt-6 md:hidden">
+            <EstadoVacio
+              titulo="Esta sección es de escritorio"
+              explicacion="En el teléfono, Configuración solo tiene Usuarios."
+              accion={
+                puedeAdministrarUsuarios ? (
+                  <Boton href="/configuracion?p=usuarios">Ir a Usuarios</Boton>
+                ) : (
+                  <Boton href="/actividades" variante="secundario">Ir a Actividades</Boton>
+                )
+              }
+            />
+          </div>
+        )}
+
+        <div className={activa === "usuarios" ? "mt-6" : "mt-6 max-md:hidden"}>
           {activa === "pipelines" && <TabPipelines />}
           {activa === "catalogos" && <TabCatalogos />}
           {activa === "prospectos" && <TabProspectos />}
@@ -406,6 +427,29 @@ async function TabUsuarios({ session, filtros }: { session: Session; filtros: Fi
   const paises = paisesQueAdministra(session);
   const hayFiltros = filtros.activos !== undefined || (filtros.roles?.length ?? 0) > 0;
 
+
+  /** «Editar» de un usuario, igual en la tarjeta y en la fila; sin él para quien no se administra (§55). */
+  function editorDe(u: (typeof usuarios)[number]) {
+    if (!administraUsuario(session, u)) return null;
+    return (
+      <FormularioDeUsuario
+        modo="edicion"
+        usuario={{
+          id: u.id,
+          email: u.email,
+          name: u.name,
+          role: u.role,
+          countryCodes: u.countryCodes,
+          active: u.active,
+          esYo: u.id === session.userId,
+        }}
+        roles={roles}
+        paises={paises}
+        accion={editarUsuarioAccion}
+        variante="fantasma"
+      />
+    );
+  }
   return (
     <div className="space-y-6">
       {pendientes.length > 0 && (
@@ -466,7 +510,39 @@ async function TabUsuarios({ session, filtros }: { session: Session; filtros: Fi
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* §83 · bajo 768 px, una tarjeta por usuario con su «Editar»; la tabla, desde 768 px. */}
+        <ul className="divide-y divide-borde md:hidden">
+          {usuarios.length === 0 && (
+            <li className="px-4 py-8 text-center text-sm text-texto-tenue">
+              {hayFiltros ? "Nadie con esos filtros." : "Todavía no hay usuarios a tu alcance."}
+            </li>
+          )}
+          {usuarios.map((u) => (
+            <li key={u.id} className="px-4 py-3">
+              <div className="flex items-start gap-2">
+                <Avatar iniciales={u.initials} titulo={u.name} />
+                <div className="min-w-0 flex-1">
+                  <p className={`truncate font-medium ${u.active ? "text-texto-titulo" : "text-texto-tenue"}`}>
+                    {u.name}
+                    {u.id === session.userId && <span className="ml-2 text-xs font-normal text-texto-tenue">tú</span>}
+                  </p>
+                  <p className="truncate text-xs text-texto-tenue">{u.email}</p>
+                </div>
+                {editorDe(u)}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-texto-cuerpo">{ETIQUETA_ROL[u.role]}</span>
+                {u.countryCodes.map((p) => (
+                  <Pastilla key={p}>{p}</Pastilla>
+                ))}
+                {u.vinculado ? <Pastilla tono="exito">Vinculado</Pastilla> : <span className="text-texto-tenue">Pendiente de primer ingreso</span>}
+                {!u.active && <Pastilla tono="peligro">Sin acceso</Pastilla>}
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-sm">
             <thead className="bg-superficie-sutil">
               <tr className="text-left">
@@ -525,25 +601,7 @@ async function TabUsuarios({ session, filtros }: { session: Session; filtros: Fi
                     )}
                   </td>
                   <td className="px-3 py-2.5 text-right">
-                    {/* Sin «Editar» para quien no se administra: el servidor lo rechazaría (§55). */}
-                    {administraUsuario(session, u) && (
-                      <FormularioDeUsuario
-                        modo="edicion"
-                        usuario={{
-                          id: u.id,
-                          email: u.email,
-                          name: u.name,
-                          role: u.role,
-                          countryCodes: u.countryCodes,
-                          active: u.active,
-                          esYo: u.id === session.userId,
-                        }}
-                        roles={roles}
-                        paises={paises}
-                        accion={editarUsuarioAccion}
-                        variante="fantasma"
-                      />
-                    )}
+                    {editorDe(u)}
                   </td>
                 </tr>
               ))}

@@ -27,7 +27,7 @@ export default function CargandoActividades() {
     <div className="flex h-full flex-col">
       <EsqueletoDeEncabezado titulo="Actividades" />
       <RegionQueCarga anuncio="Cargando tu agenda…">
-        <div className="px-8 py-6">
+        <div className="px-4 py-6 lg:px-8">
           <EsqueletoDeIndicadores cuantos={3} columnas="lg:grid-cols-3" denso />
 
           {/*

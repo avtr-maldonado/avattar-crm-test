@@ -22,7 +22,7 @@ export default function CargandoContactos() {
     <div className="flex h-full flex-col">
       <EsqueletoDeEncabezado titulo="Contactos" />
       <RegionQueCarga anuncio="Cargando contactos…">
-        <div className="px-8 py-6">
+        <div className="px-4 py-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <Esqueleto className="h-9 w-64 rounded-sm" />
             <Esqueleto className="ml-auto h-9 w-44 rounded-sm" />

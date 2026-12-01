@@ -22,13 +22,13 @@ function suscribir(avisar: () => void) {
 const leer = () => temaDe(document.documentElement.dataset.tema);
 const enServidor = () => null;
 
+function elegir(tema: Tema) {
+  document.documentElement.dataset.tema = tema;
+  document.cookie = `${COOKIE_TEMA}=${tema}; path=/; max-age=${UN_ANIO_EN_SEGUNDOS}; samesite=lax`;
+}
+
 export function SelectorDeTema() {
   const actual = useSyncExternalStore<Tema | null>(suscribir, leer, enServidor);
-
-  function elegir(tema: Tema) {
-    document.documentElement.dataset.tema = tema;
-    document.cookie = `${COOKIE_TEMA}=${tema}; path=/; max-age=${UN_ANIO_EN_SEGUNDOS}; samesite=lax`;
-  }
 
   return (
     <div role="group" aria-label="Tema" className="flex gap-1 rounded-sm bg-superficie-sutil p-1">

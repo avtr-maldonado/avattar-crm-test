@@ -57,7 +57,8 @@ export function StatTile({
         denso ? "px-3 py-2" : "px-4 py-3",
       )}
     >
-      <p className="eyebrow">{etiqueta}</p>
+      {/* §79 · en el teléfono, menos espaciado: las etiquetas largas cabían en tres renglones. */}
+      <p className="eyebrow max-sm:text-[0.6875rem] max-sm:tracking-[0.04em]">{etiqueta}</p>
       <p
         className={clsx(
           "tabular font-semibold leading-none",
@@ -210,6 +211,8 @@ type OpcionSegmentada<T extends string> = {
   /** Cuántos hay detrás de la opción. Un cero no se pinta: sería ruido. */
   contador?: number;
   deshabilitada?: boolean;
+  /** Se oculta bajo 768 px: la vista no se lee bien en el teléfono (§80). */
+  soloEscritorio?: boolean;
 };
 
 type ComoElegir<T extends string> =
@@ -257,7 +260,7 @@ export function ControlSegmentado<T extends string>({
               type="button"
               aria-pressed={o.valor === activa}
               onClick={() => alElegir(o.valor)}
-              className={clsx(OPCION_SEGMENTADA, o.valor === activa ? OPCION_ACTIVA : OPCION_INACTIVA)}
+              className={clsx(OPCION_SEGMENTADA, o.valor === activa ? OPCION_ACTIVA : OPCION_INACTIVA, o.soloEscritorio && "max-md:hidden")}
             >
               {o.etiqueta}
               {contador}
@@ -269,7 +272,7 @@ export function ControlSegmentado<T extends string>({
             key={o.valor}
             href={hrefDe(o.valor)}
             aria-current={o.valor === activa ? "page" : undefined}
-            className={clsx(OPCION_SEGMENTADA, o.valor === activa ? OPCION_ACTIVA : OPCION_INACTIVA)}
+            className={clsx(OPCION_SEGMENTADA, o.valor === activa ? OPCION_ACTIVA : OPCION_INACTIVA, o.soloEscritorio && "max-md:hidden")}
           >
             {o.etiqueta}
             {contador}
@@ -300,7 +303,7 @@ export function EstadoVacio({
   accion: React.ReactNode;
 }) {
   return (
-    <div className="rounded-md border border-dashed border-borde-fuerte px-8 py-12 text-center">
+    <div className="rounded-md border border-dashed border-borde-fuerte px-4 py-12 text-center sm:px-8">
       <p className="font-medium text-texto-titulo">{titulo}</p>
       <p className="mx-auto mt-2 max-w-md text-sm text-texto-tenue">{explicacion}</p>
       <div className="mt-5 flex justify-center gap-3">{accion}</div>

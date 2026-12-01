@@ -75,7 +75,10 @@ export function NuevoProspecto({
 
   return (
     <>
-      <Boton onClick={() => setAbierto(true)}>Nuevo prospecto</Boton>
+      {/* §80 · en el teléfono «Nuevo prospecto» se partía en dos renglones; «prospecto» se oculta a la vista, no al lector. */}
+      <Boton onClick={() => setAbierto(true)}>
+        Nuevo<span className="max-sm:sr-only"> prospecto</span>
+      </Boton>
       <Panel
         titulo="Nuevo prospecto"
         abierto={abierto}

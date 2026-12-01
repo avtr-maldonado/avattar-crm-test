@@ -188,7 +188,7 @@ export default async function ObjetivosPage({
         }}
       />
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-3">
           <ControlSegmentado opciones={VISTAS} activa={vista} hrefDe={(v) => href({ vista: v })} />
 

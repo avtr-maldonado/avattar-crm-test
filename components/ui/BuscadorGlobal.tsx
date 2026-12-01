@@ -79,6 +79,8 @@ export function BuscadorGlobal() {
   const [buscando, setBuscando] = useState(false);
   const [abierto, setAbierto] = useState(false);
   const [resaltada, setResaltada] = useState(0);
+  // §78 · en el teléfono el campo no cabe en la barra: una lupa lo abre en una franja arriba, a todo lo ancho.
+  const [enMovil, setEnMovil] = useState(false);
   const contenedor = useRef<HTMLDivElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const idLista = useId();
@@ -112,7 +114,10 @@ export function BuscadorGlobal() {
 
   useEffect(() => {
     const fuera = (e: MouseEvent) => {
-      if (!contenedor.current?.contains(e.target as Node)) setAbierto(false);
+      if (!contenedor.current?.contains(e.target as Node)) {
+        setAbierto(false);
+        setEnMovil(false);
+      }
     };
     const atajo = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -129,8 +134,13 @@ export function BuscadorGlobal() {
     };
   }, []);
 
+  useEffect(() => {
+    if (enMovil) entrada.current?.focus();
+  }, [enMovil]);
+
   function irA(fila: Fila) {
     setAbierto(false);
+    setEnMovil(false);
     setTexto("");
     router.push(fila.href);
   }
@@ -138,6 +148,7 @@ export function BuscadorGlobal() {
   function teclas(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Escape") {
       setAbierto(false);
+      setEnMovil(false);
       return;
     }
     if (!abierto || !filas?.length) return;
@@ -158,7 +169,25 @@ export function BuscadorGlobal() {
   const idEntrada = `${idLista}-entrada`;
 
   return (
-    <div ref={contenedor} className="relative hidden lg:block">
+    <>
+      <button
+        type="button"
+        aria-label="Buscar en el CRM"
+        onClick={() => setEnMovil(true)}
+        className="grid size-9 place-items-center rounded-sm text-texto-tenue transition-colors duration-rapido hover:bg-superficie-sutil hover:text-texto-cuerpo lg:hidden"
+      >
+        <Icono nombre="lupa" className="size-5" />
+      </button>
+    <div
+      ref={contenedor}
+      className={clsx(
+        "lg:relative lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none",
+        // Cubre la propia barra superior (su ancestro posicionado): un `fixed` quedaría encerrado en la
+        // capa del encabezado, debajo de la navegación angosta.
+        enMovil ? "absolute inset-0 z-40 flex items-center bg-superficie-pagina px-4" : "hidden",
+      )}
+    >
+      <div className="relative flex w-full items-center gap-2">
       <label htmlFor={idEntrada} className="sr-only">
         Buscar en el CRM
       </label>
@@ -173,13 +202,13 @@ export function BuscadorGlobal() {
         }}
         onFocus={() => setAbierto(true)}
         onKeyDown={teclas}
-        placeholder="Buscar cuenta, oportunidad, persona…"
+        placeholder="Cuenta, oportunidad o persona…"
         role="combobox"
         aria-expanded={mostrar}
         aria-controls={idLista}
         aria-autocomplete="list"
         autoComplete="off"
-        className="w-80 rounded-sm border border-borde bg-superficie-sutil py-1.5 pl-3 pr-10 text-sm text-texto-cuerpo outline-none transition-colors duration-rapido ease-estandar placeholder:text-texto-tenue focus:border-acento focus:bg-superficie-pagina focus:shadow-ring"
+        className="w-full rounded-sm border border-borde bg-superficie-sutil py-1.5 pl-3 pr-10 text-sm lg:w-80 text-texto-cuerpo outline-none transition-colors duration-rapido ease-estandar placeholder:text-texto-tenue focus:border-acento focus:bg-superficie-pagina focus:shadow-ring"
       />
       <button
         type="button"
@@ -188,16 +217,33 @@ export function BuscadorGlobal() {
           entrada.current?.focus();
           setAbierto(true);
         }}
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-xs p-1 text-texto-tenue transition-colors duration-rapido hover:text-texto-cuerpo"
+        className={clsx(
+          "absolute top-1/2 -translate-y-1/2 rounded-xs p-1 text-texto-tenue transition-colors duration-rapido hover:text-texto-cuerpo lg:right-1.5",
+          enMovil ? "right-12" : "right-1.5",
+        )}
       >
         <Icono nombre="lupa" className="size-4" />
       </button>
+      {enMovil && (
+        <button
+          type="button"
+          aria-label="Cerrar la búsqueda"
+          onClick={() => {
+            setEnMovil(false);
+            setAbierto(false);
+          }}
+          className="grid size-9 shrink-0 place-items-center rounded-sm text-texto-tenue hover:bg-superficie-sutil hover:text-texto-cuerpo lg:hidden"
+        >
+          <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      )}
+      </div>
 
       {mostrar && (
         <div
           id={idLista}
           role="listbox"
-          className="absolute right-0 top-full z-20 mt-2 w-[26rem] max-w-[calc(100vw-2rem)] animate-aparecer rounded-md border border-borde bg-superficie-tarjeta shadow-md"
+          className="absolute inset-x-0 top-full z-20 mt-2 animate-aparecer lg:inset-x-auto lg:right-0 lg:w-[26rem] lg:max-w-[calc(100vw-2rem)] rounded-md border border-borde bg-superficie-tarjeta shadow-md"
         >
           {filas === null ? (
             <p className="px-4 py-3 text-xs text-texto-tenue">{buscando ? "Buscando…" : ""}</p>
@@ -238,5 +284,6 @@ export function BuscadorGlobal() {
         </div>
       )}
     </div>
+    </>
   );
 }

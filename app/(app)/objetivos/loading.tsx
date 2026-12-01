@@ -18,7 +18,7 @@ export default function CargandoObjetivos() {
     <div className="flex h-full flex-col">
       <EsqueletoDeEncabezado titulo="Objetivos" />
       <RegionQueCarga anuncio="Cargando el avance contra objetivos…">
-        <div className="px-8 py-6">
+        <div className="px-4 py-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <Esqueleto className="h-9 w-48 rounded-sm" />
             <Esqueleto className="h-9 w-60 rounded-sm" />

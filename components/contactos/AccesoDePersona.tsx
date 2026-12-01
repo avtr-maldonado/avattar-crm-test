@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import type { ResultadoAccion } from "@/lib/acciones";
 import { problemaDe } from "@/lib/acciones";
 import { avisar, avisarSiCorresponde } from "@/components/ui/avisos";
@@ -61,7 +61,8 @@ export function AccesoDePersona({
   // Lo que se muestra: el resultado muere al cerrar el panel (§51).
   const resultado = useResultadoVivo(resultadoCrudo, abierto);
 
-  const idFormulario = `acceso-${persona.id}`;
+  // §58 · `useId`: el panel se monta dos veces en Contactos (tarjeta y fila, §81).
+  const idFormulario = `acceso-${useId().replace(/:/g, "")}`;
   // El propietario no se comparte consigo mismo. Si se transfiere, quien la
   // entrega deja de verla; para que siga consultándola, se comparte después.
   const conQuien = usuarios.filter((u) => u.id !== persona.ownerId);

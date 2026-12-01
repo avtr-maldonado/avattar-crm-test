@@ -21,7 +21,7 @@ export default function CargandoAdmin() {
     <div className="flex h-full flex-col">
       <EsqueletoDeEncabezado titulo="Administración" />
       <RegionQueCarga anuncio="Cargando la configuración…">
-        <div className="px-8 py-6">
+        <div className="px-4 py-6 lg:px-8">
           <EsqueletoDePestanas cuantas={4} />
 
           <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">

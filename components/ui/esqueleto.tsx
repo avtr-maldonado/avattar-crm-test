@@ -68,7 +68,7 @@ export function RegionQueCarga({
  */
 export function EsqueletoDeEncabezado({ titulo }: { titulo: string }) {
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-6 border-b border-borde bg-superficie-pagina px-8 py-4">
+    <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-borde bg-superficie-pagina px-4 py-3 lg:gap-6 lg:px-8 lg:py-4">
       <div className="min-w-0">
         <h1 className="truncate text-lg font-semibold text-texto-titulo">{titulo}</h1>
         <Esqueleto className="mt-1.5 h-3 w-64" />
