@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useReducer, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useId, useReducer, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { ResultadoAccion } from "@/lib/acciones";
 import { Boton } from "@/components/ui/primitivas";
@@ -75,6 +75,9 @@ export function NuevaOportunidad({
   organizacionInicial?: OrganizacionPuesta;
 }) {
   const router = useRouter();
+  // §58 y §84 · con el pipeline vacío el alta se dibuja dos veces (barra y estado vacío): con un id fijo
+  // el botón enviaba el formulario oculto y no pasaba nada.
+  const idFormulario = `alta-oportunidad-${useId().replace(/:/g, "")}`;
   const [abierto, setAbierto] = useState(false);
   const [resultadoCrudo, enviar, enviando] = useActionState(accion, null);
   const [estado, despachar] = useReducer(reducir, organizacionInicial, estadoInicialCon);
@@ -220,14 +223,14 @@ export function NuevaOportunidad({
                 <Boton
                   variante="secundario"
                   type="submit"
-                  form="alta-oportunidad"
+                  form={idFormulario}
                   name="omitirCompuerta"
                   value="true"
                 >
                   Crear de todos modos
                 </Boton>
               )}
-              <Boton type="submit" form="alta-oportunidad" disabled={enviando}>
+              <Boton type="submit" form={idFormulario} disabled={enviando}>
                 {enviando ? "Creando…" : "Crear oportunidad"}
               </Boton>
             </div>
@@ -240,7 +243,7 @@ export function NuevaOportunidad({
             rechazado, en cambio, conserva. */}
         <form
           key={estado.generacion}
-          id="alta-oportunidad"
+          id={idFormulario}
           onSubmit={alEnviar}
           onChange={problemas.alCambiar}
           className="flex flex-col gap-5"

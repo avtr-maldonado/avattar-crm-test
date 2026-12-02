@@ -3789,3 +3789,21 @@ solo la pestaña Usuarios, en tarjetas.
 quien tiene el permiso, y la autorización es la de siempre.
 
 Sin captura: la pantalla es de servidor y lee la base.
+
+## 84. «Nueva oportunidad» no hacía nada con el pipeline vacío (1 de diciembre de 2026)
+
+**Qué pasó.** En producción no se podían crear oportunidades: «Crear oportunidad» no mostraba aviso ni llegaba al
+servidor (el log quedaba limpio), y al reabrir el panel los campos aparecían en rojo. En los demás ambientes sí se podía.
+
+**Causa.** Con el pipeline vacío, el alta se dibuja dos veces: en la barra y en el estado vacío (§46). Las dos copias
+usaban el id fijo `alta-oportunidad`, y el botón del pie (`form="alta-oportunidad"`) enviaba la primera, oculta y
+vacía: el navegador la detenía por los campos obligatorios sin poder mostrar el aviso, y los marcaba en rojo. Solo
+producción tenía cero oportunidades; los otros ambientes no muestran el estado vacío. Es la regla de §58.
+
+**Decisión.** `NuevaOportunidad` toma el id de su formulario de `useId`. `tests/arquitectura/formularios.test.ts`
+rechaza cualquier `form="…"` fijo; quedan en una lista explícita los ocho de la ficha de la oportunidad (cotización,
+cierre, edición, documentos, hitos, MEDDIC, reabrir), que se dibujan una sola vez. Si uno empieza a dibujarse dos
+veces, sale de la lista y pasa a `useId`.
+
+**Diagnóstico sin escribir en producción.** Log de la app, `prisma migrate diff` (vacío) y consultas de solo lectura a
+pipelines, política comercial y matriz de permisos: todo en orden, cero oportunidades y cero cuentas.
