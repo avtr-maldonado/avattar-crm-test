@@ -1,6 +1,7 @@
 import { money, type Money } from "@/lib/money";
 import { trimestreDe } from "@/lib/filters/dates";
-import { explainRiskFlags } from "./riskFlags";
+import type { CountryCode } from "@prisma/client";
+import { explainRiskFlags, umbralesDe, type DiasSinActividadPorPais } from "./riskFlags";
 
 /**
  * Los reportes de P-09 · Análisis · agregaciones puras, con `Decimal` (INV-03).
@@ -47,6 +48,8 @@ export type VentaGanada = {
 
 export type OportunidadAbierta = {
   id: string;
+  /** §85 · el país decide los días de «sin actividad». */
+  countryCode: CountryCode;
   folio: string;
   name: string;
   amount: Money;
@@ -567,13 +570,14 @@ export type AntiguedadPorVendedor = {
 export function antiguedadYEstancamiento(
   abiertas: readonly OportunidadAbierta[],
   ahora: Date,
+  diasSinActividad: DiasSinActividadPorPais,
 ): {
   resumen: { cuantas: number; estancadas: number; sinActividad: number; vencidas: number; importeEstancado: Money; edadPromedioDias: number | null };
   porVendedor: AntiguedadPorVendedor[];
   detalle: DetalleDeAntiguedad[];
 } {
   const detalle: DetalleDeAntiguedad[] = abiertas.map((o) => {
-    const banderas = explainRiskFlags(o, o.stage, ahora).map((e) => e.flag);
+    const banderas = explainRiskFlags(o, umbralesDe(o, diasSinActividad), ahora).map((e) => e.flag);
     return {
       id: o.id,
       folio: o.folio,

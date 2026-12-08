@@ -201,7 +201,12 @@ export default async function DetalleOportunidadPage({
       ? await Promise.all([listInsights(session, oportunidad.id), estadoDeAnalisis(oportunidad.id)])
       : [[], null];
 
-  const banderas = computeRiskFlags(oportunidad, oportunidad.stage, new Date());
+  const banderas = computeRiskFlags(
+    oportunidad,
+    // §85 · la oportunidad y la política son del mismo país: el del pipeline.
+    { staleAfterDays: oportunidad.stage.staleAfterDays, noActivityAfterDays: politica.noActivityAfterDays },
+    new Date(),
+  );
   // Fuera del JSX: el reloj se toma una vez por render (§49).
   const reloj = relojDeAgenda(new Date(), pais.timezone);
   const conCotizacion = cotizacionConLineas(oportunidad) != null;

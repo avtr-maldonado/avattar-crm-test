@@ -157,11 +157,14 @@ describe("tablero kanban · señales visuales", () => {
     const oportunidades = await listOpportunities(jorge);
 
     const conBandera = oportunidades
-      // Sobre el escenario de §15: las altas reales también levantan banderas
-      // —una oportunidad nueva sin próxima actividad la levanta, y debe—, pero
-      // la cifra que este criterio compara es la del prototipo aprobado.
+      // Sobre el escenario de §15: las altas reales también levantan banderas,
+      // pero la cifra que este criterio compara es la del prototipo aprobado.
+      // §85 · «sin actividad» con los 14 días de la política sembrada.
       .filter((o) => FOLIOS_SEMBRADOS.has(o.folio))
-      .map((o) => ({ folio: o.folio, banderas: computeRiskFlags(o, o.stage, AHORA) }))
+      .map((o) => ({
+        folio: o.folio,
+        banderas: computeRiskFlags(o, { staleAfterDays: o.stage.staleAfterDays, noActivityAfterDays: 14 }, AHORA),
+      }))
       .filter((o) => o.banderas.length > 0);
 
     expect(conBandera).toHaveLength(6);

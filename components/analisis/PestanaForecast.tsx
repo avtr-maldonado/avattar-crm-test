@@ -9,6 +9,7 @@ import {
   type OportunidadAbierta,
   type VentaGanada,
 } from "@/lib/domain/analisis";
+import type { DiasSinActividadPorPais } from "@/lib/domain/riskFlags";
 import type { FiltrosDeAnalisis } from "@/lib/filters/analisis";
 import { enElLapso } from "@/lib/filters/lapso";
 import type { ForecastCategory } from "@/lib/dto";
@@ -65,8 +66,11 @@ export function PestanaForecast({
   hrefDe,
   fiscalYearStartMonth,
   ahora,
+  diasSinActividad,
 }: {
   abiertas: OportunidadAbierta[];
+  /** §85 · de la política de cada país, para la bandera «sin actividad». */
+  diasSinActividad: DiasSinActividadPorPais;
   /** Las ganadas por cierre real dentro del lapso (§45): lo que mide el ciclo. */
   ventasDelLapso: VentaGanada[];
   filtros: FiltrosDeAnalisis;
@@ -87,7 +91,7 @@ export function PestanaForecast({
   const embudoPorVendedor = embudoDeForecast(abiertas, { ...opcionesDeEmbudo, segunda: "vendedor" });
   const embudo = embudoPorCliente;
   const ciclo = cicloDeVenta(ventasDelLapso, fiscalYearStartMonth);
-  const antiguedad = antiguedadYEstancamiento(abiertas, ahora);
+  const antiguedad = antiguedadYEstancamiento(abiertas, ahora, diasSinActividad);
   const dispersion = puntosDeAntiguedad(antiguedad);
 
   return (

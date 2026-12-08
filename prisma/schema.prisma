@@ -246,6 +246,8 @@ model CommercialPolicy {
   meddicMinToClosing    Int         @default(70) @map("meddic_min_to_closing")
   meddicMinToWin        Int         @default(80) @map("meddic_min_to_win")
   meddicMinToCommit     Int         @default(70) @map("meddic_min_to_commit")
+  /// §85 · días sin contacto hecho ni nada agendado para la bandera «sin actividad».
+  noActivityAfterDays   Int         @default(14) @map("no_activity_after_days")
   /// RN-25 · cobertura sana de pipeline.
   healthyCoverageMin    Decimal     @default(3.00) @map("healthy_coverage_min") @db.Decimal(4, 2)
 

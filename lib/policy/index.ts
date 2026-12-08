@@ -41,6 +41,17 @@ export const getCommercialPolicy = cache(
 );
 
 /**
+ * §85 · los días de «sin actividad» de todos los países, en una consulta: el tablero, Análisis y el
+ * agente mezclan oportunidades de varios países. Se pasan a `umbralesDe` (lib/domain/riskFlags).
+ */
+export const getNoActivityDays = cache(async (): Promise<Partial<Record<CountryCode, number>>> => {
+  const filas = await prisma.commercialPolicy.findMany({
+    select: { countryCode: true, noActivityAfterDays: true },
+  });
+  return Object.fromEntries(filas.map((f) => [f.countryCode, f.noActivityAfterDays]));
+});
+
+/**
  * Lee país y política juntos. Es la combinación que necesita el cotizador:
  * la tasa de impuesto sale del país y los umbrales, de la política.
  */

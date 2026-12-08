@@ -5,6 +5,7 @@ import { deZod, falla, ok, type ResultadoAccion } from "@/lib/acciones";
 import { registrarLlamadaMcp } from "@/lib/audit/mcp";
 import { guardarRecomendacion } from "@/lib/domain/insight";
 import { explainRiskFlags } from "@/lib/domain/riskFlags";
+import { getCommercialPolicy } from "@/lib/policy";
 import { parseFilters, toWhere } from "@/lib/filters/opportunities";
 import { AGENTE } from "@/lib/domain/bitacora";
 import { listInsights } from "@/lib/scope/insights";
@@ -246,8 +247,14 @@ export function crearServidorMcp(sesion: SesionMcp): McpServer {
     ejecutar: async (args) => {
       const o = await getOpportunityDetail(session, args.opportunity_id);
       if (!o) return { resultado: noAlcanzada(args.opportunity_id) };
-      const [total, previas] = await Promise.all([totalDeActividades(session, o.id), listInsights(session, o.id)]);
-      const banderas = o.status === "ABIERTA" ? explainRiskFlags(o, o.stage, new Date()) : [];
+      const [total, previas, politica] = await Promise.all([
+        totalDeActividades(session, o.id),
+        listInsights(session, o.id),
+        getCommercialPolicy(o.countryCode),
+      ]);
+      // §85 · los días de «sin actividad» de la política del país de la oportunidad.
+      const umbrales = { staleAfterDays: o.stage.staleAfterDays, noActivityAfterDays: politica.noActivityAfterDays };
+      const banderas = o.status === "ABIERTA" ? explainRiskFlags(o, umbrales, new Date()) : [];
       return {
         opportunityId: o.id,
         resultado: ok(

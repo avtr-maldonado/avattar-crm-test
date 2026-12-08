@@ -7,10 +7,10 @@ import { catalogosParaAlta } from "@/lib/scope/configuracion";
 import { historiasDeEtapas } from "@/lib/scope/funnel";
 import { destinatariosValidos, preventasValidos } from "@/lib/domain/opportunity";
 import { can } from "@/lib/auth/permissions";
-import { getCountry } from "@/lib/policy";
+import { getCountry, getNoActivityDays } from "@/lib/policy";
 import { formatPercent, formatUSD, sum, toClient, type Money } from "@/lib/money";
 import { openTotal, ordenarPorEstatus, weightedAmount, weightedTotal, wonInPeriod } from "@/lib/domain/pipeline";
-import { explainRiskFlags } from "@/lib/domain/riskFlags";
+import { explainRiskFlags, umbralesDe } from "@/lib/domain/riskFlags";
 import { buildFunnel } from "@/lib/domain/funnel";
 import {
   buildForecast,
@@ -168,6 +168,7 @@ export default async function PipelinePage({
     oportunidades,
     historias,
     totalEnOficina,
+    diasSinActividad,
   ] = await Promise.all([
     listPipelines(session),
     paisPromesa,
@@ -204,6 +205,8 @@ export default async function PipelinePage({
     // Cuántas hay al alcance en la oficina **sin** filtros: distingue «los
     // filtros dejaron fuera todo» de «todavía no hay nada» (§46).
     countOpportunities(session, deLaOficina),
+    // §85 · los días de «sin actividad» de la política de cada país.
+    getNoActivityDays(),
   ]);
 
   const botonDeAlta = puedeCrear ? (
@@ -226,7 +229,7 @@ export default async function PipelinePage({
   const pipeline = pipelinePorOmision(pipelines, session, paisActivo, filtros.pipeline);
 
   const conEvidencia = oportunidades.map((o) => {
-    const evidencia = explainRiskFlags(o, o.stage, ahora);
+    const evidencia = explainRiskFlags(o, umbralesDe(o, diasSinActividad), ahora);
     return { ...o, evidencia, banderas: evidencia.map((e) => e.flag) };
   });
 

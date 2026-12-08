@@ -87,7 +87,11 @@ export type ResultadoDeAnalisis =
 
 function expedienteDe(filas: FilasDeExpediente, ahora: Date): Expediente {
   const { quotes, ...resto } = filas;
-  return { ...resto, quote: quotes[0] ?? null, banderas: computeRiskFlags(filas, filas.stage, ahora) };
+  // §85 · un país sin política no inventa el umbral (como getCommercialPolicy): falla.
+  const politica = filas.country.commercialPolicy;
+  if (!politica) throw new Error(`${filas.country.name} no tiene política comercial: falta el umbral de «sin actividad».`);
+  const umbrales = { staleAfterDays: filas.stage.staleAfterDays, noActivityAfterDays: politica.noActivityAfterDays };
+  return { ...resto, quote: quotes[0] ?? null, banderas: computeRiskFlags(filas, umbrales, ahora) };
 }
 
 type Evaluacion =

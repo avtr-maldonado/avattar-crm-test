@@ -210,6 +210,7 @@ describe("rentabilidad · importe, costo, utilidad y margen", () => {
 
 function abierta(p: Partial<OportunidadAbierta> & { id: string }): OportunidadAbierta {
   return {
+    countryCode: "MX",
     folio: `OPP-${p.id}`,
     name: `Oportunidad ${p.id}`,
     amount: money("100000"),
@@ -290,7 +291,7 @@ describe("antiguedadYEstancamiento · lo que se está quedando, hoy", () => {
   ];
 
   it("cuenta estancadas, sin actividad y vencidas, y suma lo estancado", () => {
-    const r = antiguedadYEstancamiento(abiertas, HOY);
+    const r = antiguedadYEstancamiento(abiertas, HOY, { MX: 14 });
     expect(r.resumen.cuantas).toBe(4);
     expect(r.resumen.estancadas).toBe(1);
     expect(r.resumen.sinActividad).toBe(1);
@@ -299,7 +300,7 @@ describe("antiguedadYEstancamiento · lo que se está quedando, hoy", () => {
   });
 
   it("por vendedor y con detalle ordenado por importe", () => {
-    const r = antiguedadYEstancamiento(abiertas, HOY);
+    const r = antiguedadYEstancamiento(abiertas, HOY, { MX: 14 });
     expect(r.porVendedor.map((v) => [v.etiqueta, v.cuantas, v.sinActividad])).toEqual([["Jorge Medina", 3, 0], ["Paulina Estrada", 1, 1]]);
     expect(r.detalle[0]!.folio).toBe("OPP-estancada");
     expect(r.detalle[0]!.diasEnEtapa).toBe(55);
@@ -460,6 +461,7 @@ describe("lo abierto y lo hecho también dicen de qué ítems salen (§43)", () 
         abierta({ id: "vencida", expectedCloseDate: new Date("2026-09-01T12:00:00Z") }),
       ],
       HOY,
+      { MX: 14 },
     );
     const jorge = r.porVendedor.find((v) => v.clave === "u1")!;
     expect(jorge.ids).toEqual({ abiertas: ["sana", "estancada", "vencida"], estancadas: ["estancada"], sinActividad: [], vencidas: ["vencida"] });

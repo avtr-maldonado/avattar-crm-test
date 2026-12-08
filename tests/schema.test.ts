@@ -169,6 +169,7 @@ describe("schema.prisma · invariantes", () => {
       "meddicMinToWin",
       "meddicMinToCommit",
       "healthyCoverageMin",
+      "noActivityAfterDays",
     ]) {
       expect(politica, `falta ${umbral} en CommercialPolicy`).toMatch(new RegExp(umbral));
     }

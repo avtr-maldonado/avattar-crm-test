@@ -63,7 +63,9 @@ improvisar. Detalle en `docs/CRM-AVTR-SPEC.md` §3.
     un filtro: vive en la cookie `crm-oficina` y recorta dentro del alcance, nunca lo amplía
     (`decisiones-pendientes.md` §16).
 11. **INV-11** Las banderas de riesgo se calculan, no se capturan. Son dos: sin actividad y
-    estancada; el margen bajo dejó de ser bandera (decisiones §27) y se ve en la tarjeta.
+    estancada; el margen bajo dejó de ser bandera (decisiones §27) y se ve en la tarjeta. **Sin
+    actividad es abandonada** (§85): nada agendado a futuro, ninguna hecha en N días y más de N días
+    de creada; N es `CommercialPolicy.noActivityAfterDays` (14).
 12. **INV-12** El folio es inmutable, incluso al reabrir. Consecutivo **por año**.
 13. **INV-13** Las etapas son datos, no `enum`. Un `switch` por nombre de etapa es un defecto.
     **Excepción razonada (§58):** las nueve etapas de un prospecto (`LeadStage`) son valores fijos

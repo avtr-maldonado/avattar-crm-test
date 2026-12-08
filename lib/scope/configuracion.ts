@@ -62,6 +62,7 @@ export async function configuracionDePolitica() {
           meddicMinToClosing: true,
           meddicMinToCommit: true,
           leadFirstContactSlaHours: true,
+          noActivityAfterDays: true,
         },
       },
     },

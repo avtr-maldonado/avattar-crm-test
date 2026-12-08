@@ -179,6 +179,7 @@ describe("estadoPorVendedor y puntosDeAntiguedad · reporte 6", () => {
 function abiertaReal(id: string, p: Partial<OportunidadAbierta> = {}): OportunidadAbierta {
   return {
     id,
+    countryCode: "MX",
     folio: `OPP-2026-${id}`,
     name: `Proyecto ${id}`,
     amount: money("100000"),

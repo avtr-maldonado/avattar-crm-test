@@ -3807,3 +3807,32 @@ veces, sale de la lista y pasa a `useId`.
 
 **Diagnóstico sin escribir en producción.** Log de la app, `prisma migrate diff` (vacío) y consultas de solo lectura a
 pipelines, política comercial y matriz de permisos: todo en orden, cero oportunidades y cero cuentas.
+
+## 85. «Sin actividad» solo cuando la oportunidad está abandonada (8 de diciembre de 2026)
+
+**Qué se pidió.** Que la alerta «Sin actividad» no fuera tan sensible. Se encendía con cualquier abierta sin una actividad
+futura agendada (lectura estricta de RN-10): toda recién creada y toda oportunidad cuya última cita ya pasó, aunque hubiera
+habido contacto ayer.
+
+**Decisión del negocio (8-dic-2026).** Se enciende solo si se cumplen las tres:
+
+1. Nada agendado a futuro (`nextActivityAt` nulo o en el pasado).
+2. Ninguna actividad **hecha** en los últimos N días (`lastActivityAt`), o nunca la hubo.
+3. La oportunidad tiene más de N días de creada (`createdAt`).
+
+N = 14 días, en la política comercial de cada país (`CommercialPolicy.noActivityAfterDays`, INV-05), visible en
+Configuración › Política. Justo en N días todavía no alerta, como la estancada en su límite. Una cita vencida sin marcar
+no cuenta como contacto. Se descartó la versión literal («solo si nunca tuvo actividad»): una oportunidad con una llamada
+de hace seis meses no volvería a alertar.
+
+**Dónde vive.** `explainRiskFlags` recibe `RiskThresholds` (los días de la etapa y los de la política); `umbralesDe` los
+junta por país y `getNoActivityDays` (lib/policy) lee los de todos los países en una consulta. Lo usan el pipeline, la
+ficha, Análisis (antigüedad y estancamiento), el agente (el umbral llega con el país del expediente: lib/domain no lee
+la política) y el MCP. «Estancada» no cambia. La pregunta del siguiente paso al registrar una hecha (§19) tampoco.
+
+**Migración.** `20261208100000_alerta_sin_actividad`: una columna con valor por omisión 14, compatible con la versión
+anterior de la app. Aplicada en DEV y en QA el 8-dic-2026 (en QA junto con la de la rúbrica, §71, que faltaba); en los dos
+ambientes `prisma migrate diff` contra el esquema sale vacío. La VPS la aplica al publicar, con respaldo previo.
+
+**Pendiente de verificar.** `tests/integracion/kanban.test.ts` cuenta las banderas del escenario §15 (6 oportunidades,
+7 banderas) y la cifra puede cambiar con el criterio nuevo; la base de pruebas no tiene ese escenario sembrado.

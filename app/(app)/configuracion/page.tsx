@@ -666,6 +666,10 @@ async function TabPolitica() {
                 valor={String(pais.commercialPolicy.meddicMinToCommit)}
               />
               <Umbral
+                etiqueta="Oportunidad sin actividad"
+                valor={`${pais.commercialPolicy.noActivityAfterDays} días`}
+              />
+              <Umbral
                 etiqueta="Primer contacto de prospectos"
                 valor={`${pais.commercialPolicy.leadFirstContactSlaHours} h`}
               />

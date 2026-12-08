@@ -1,7 +1,7 @@
 import { forbidden } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
-import { getCommercialPolicy, getCountry } from "@/lib/policy";
+import { getCommercialPolicy, getCountry, getNoActivityDays } from "@/lib/policy";
 import { destinatariosValidos } from "@/lib/domain/opportunity";
 import {
   abiertasDelAnalisis,
@@ -82,9 +82,11 @@ export default async function AnalisisPage({
   const paisesPedidos = new Set(sp.getAll("pais"));
   const paisDeCalendario: CountryCode =
     session.countryCodes.find((c) => paisesPedidos.has(c)) ?? session.countryCodes[0]!;
-  const [calendario, politica] = await Promise.all([
+  const [calendario, politica, diasSinActividad] = await Promise.all([
     getCountry(paisDeCalendario),
     getCommercialPolicy(paisDeCalendario),
+    // §85 · las abiertas pueden ser de varios países: cada una con los días de su política.
+    getNoActivityDays(),
   ]);
   const { fiscalYearStartMonth } = calendario;
   const enCurso = trimestreDe(ahora, fiscalYearStartMonth);
@@ -222,6 +224,7 @@ export default async function AnalisisPage({
               hrefDe={hrefDe}
               fiscalYearStartMonth={fiscalYearStartMonth}
               ahora={ahora}
+              diasSinActividad={diasSinActividad}
             />
           ) : (
             <PestanaActividad

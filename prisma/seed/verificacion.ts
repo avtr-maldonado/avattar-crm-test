@@ -81,11 +81,19 @@ export async function resumenDeRiesgo(
       folio: true,
       amount: true,
       grossMargin: true,
+      createdAt: true,
       stageEnteredAt: true,
       nextActivityAt: true,
+      lastActivityAt: true,
       stage: { select: { staleAfterDays: true } },
     },
     orderBy: { folio: "asc" },
+  });
+
+  // §85 · los días de «sin actividad» salen de la política del país.
+  const { noActivityAfterDays } = await prisma.commercialPolicy.findUniqueOrThrow({
+    where: { countryCode: pais },
+    select: { noActivityAfterDays: true },
   });
 
   let banderas = 0;
@@ -93,7 +101,7 @@ export async function resumenDeRiesgo(
   const detalle: ResumenRiesgo["detalle"] = [];
 
   for (const o of abiertas) {
-    const flags = computeRiskFlags(o, o.stage, ahora);
+    const flags = computeRiskFlags(o, { staleAfterDays: o.stage.staleAfterDays, noActivityAfterDays }, ahora);
     if (flags.length === 0) continue;
     banderas += flags.length;
     enRiesgo.push(o.amount);

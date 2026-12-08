@@ -83,6 +83,7 @@ describe("P-11 · INV-05, todo umbral aparece aquí", () => {
       "leadFirstContactSlaHours",
       "meddicMinToClosing",
       "meddicMinToCommit",
+      "noActivityAfterDays",
     ]);
   });
 

@@ -32,7 +32,8 @@ const expedienteSelect = {
   organization: { select: { name: true, industry: true, city: true } },
   primaryPerson: { select: { name: true, jobTitle: true, committeeRole: { select: { name: true } } } },
   stage: { select: { name: true, probability: true, staleAfterDays: true, isClosing: true } },
-  country: { select: { name: true, timezone: true } },
+  // §85 · los días de «sin actividad» de su política llegan con el país; textoDeExpediente no los escribe.
+  country: { select: { name: true, timezone: true, commercialPolicy: { select: { noActivityAfterDays: true } } } },
   owner: { select: { name: true } },
   supportUsers: { select: { user: { select: { name: true } } } },
   meddic: {

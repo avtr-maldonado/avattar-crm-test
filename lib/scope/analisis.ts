@@ -141,6 +141,7 @@ export async function abiertasDelAnalisis(
     where: withScope(session, { ...recorte(r), status: "ABIERTA" }),
     select: {
       id: true,
+      countryCode: true,
       folio: true,
       name: true,
       amount: true,
