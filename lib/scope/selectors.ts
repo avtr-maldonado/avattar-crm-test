@@ -95,6 +95,8 @@ export function opportunityCardSelect(session: Session): Prisma.OpportunitySelec
     actualCloseDate: true,
     countryCode: true,
     // Insumos de las banderas de riesgo (RN-13). No hay campo «en riesgo».
+    // §85 · createdAt: una recién creada tiene N días antes de «sin actividad».
+    createdAt: true,
     stageEnteredAt: true,
     lastActivityAt: true,
     nextActivityAt: true,

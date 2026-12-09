@@ -3834,5 +3834,10 @@ la política) y el MCP. «Estancada» no cambia. La pregunta del siguiente paso 
 anterior de la app. Aplicada en DEV y en QA el 8-dic-2026 (en QA junto con la de la rúbrica, §71, que faltaba); en los dos
 ambientes `prisma migrate diff` contra el esquema sale vacío. La VPS la aplica al publicar, con respaldo previo.
 
+**Corrección del mismo día.** Publicado, el pipeline reventó en los tres ambientes («Cannot read properties of
+undefined (reading 'getTime')»): `opportunityCardSelect` no traía `createdAt`. TypeScript no lo atrapó porque el selector
+es `Prisma.OpportunitySelect` a secas (lleva partes condicionales) y su tipo de resultado promete todos los campos.
+Se agregó el campo y `lib/scope/selectors.test.ts` exige a la tarjeta todos los insumos de las banderas.
+
 **Pendiente de verificar.** `tests/integracion/kanban.test.ts` cuenta las banderas del escenario §15 (6 oportunidades,
 7 banderas) y la cifra puede cambiar con el criterio nuevo; la base de pruebas no tiene ese escenario sembrado.
