@@ -40,8 +40,10 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   // §76 · el tema llega pintado desde el servidor: sin destello claro al cargar en oscuro.
   const tema = await temaPreferido();
+  // §86 · suppressHydrationWarning: extensiones como Guidde agregan atributos a <html> antes de hidratar.
+  // Solo cubre los atributos de esta etiqueta, no los de sus hijos.
   return (
-    <html lang="es-MX" className={montserrat.variable} data-tema={tema}>
+    <html lang="es-MX" className={montserrat.variable} data-tema={tema} suppressHydrationWarning>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

@@ -71,3 +71,13 @@ describe("paleta oscura de la app", () => {
     expect(css.includes(".vista-pipeline")).toBe(false);
   });
 });
+
+describe("el <html> del layout raíz", () => {
+  it("ignora atributos que agregan las extensiones antes de hidratar (decisiones §86)", () => {
+    // Extensiones como Guidde ponen atributos propios en <html> antes de que cargue React, y el aviso de
+    // hidratación ensucia la consola de desarrollo. suppressHydrationWarning solo cubre los atributos de esa
+    // etiqueta, un nivel: no esconde desajustes de los hijos.
+    const layout = readFileSync("app/layout.tsx", "utf8");
+    expect(layout).toMatch(/<html[^>]*suppressHydrationWarning/);
+  });
+});

@@ -3841,3 +3841,13 @@ Se agregó el campo y `lib/scope/selectors.test.ts` exige a la tarjeta todos los
 
 **Pendiente de verificar.** `tests/integracion/kanban.test.ts` cuenta las banderas del escenario §15 (6 oportunidades,
 7 banderas) y la cifra puede cambiar con el criterio nuevo; la base de pruebas no tiene ese escenario sembrado.
+
+## 86. Aviso de hidratación por extensiones del navegador (8 de diciembre de 2026)
+
+**Qué pasó.** En desarrollo, la consola mostraba «A tree hydrated but some attributes of the server rendered HTML didn't
+match» en `<html>`. El atributo distinto era `data-guidde-record-mount`: lo agrega la extensión Guidde (grabación de
+pantalla) antes de que React hidrate. No era un defecto del CRM.
+
+**Decisión.** `<html>` del layout raíz lleva `suppressHydrationWarning`. Solo silencia los atributos de esa etiqueta, un
+nivel: un desajuste real en los hijos sigue avisando. `data-tema` llega del servidor (§76) y no se ve afectado.
+`tests/arquitectura/tema.test.ts` lo exige.
