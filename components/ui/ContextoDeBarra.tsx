@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 import type { ResultadoAccion } from "@/lib/acciones";
 import type { CountryCode } from "@/lib/dto";
+import type { ConexionMcp } from "@/lib/mcp/conexion";
 import type { ResultadosDeBusqueda } from "@/lib/scope/busqueda";
 
 /**
@@ -18,6 +19,8 @@ export type ContextoDeBarra = {
   oficinas: CountryCode[];
   elegirOficina: (pais: CountryCode) => Promise<ResultadoAccion>;
   buscar: (texto: string) => Promise<ResultadosDeBusqueda>;
+  /** §87 · la URL y los comandos del MCP de este ambiente; `null` si el rol no ve oportunidades. */
+  mcp: ConexionMcp | null;
 };
 
 const Contexto = createContext<ContextoDeBarra | null>(null);

@@ -186,7 +186,8 @@ lib/mcp/            el servidor MCP (§61): esquemas (Zod, fuente única: JSON S
                     respuesta de herramienta con qué hacer), auth (bearer → getClaims con JWKS → client_id obligatorio →
                     sesionDesdeClaims; a Supabase solo se le piden openid email porque rechaza crm:*; crm:read/crm:write se
                     exigen solo si el token los trajera, si no decide la matriz; desafío RFC 9728),
-                    alcances (etiquetas del consentimiento), servidor (cinco herramientas, registro de cada llamada)
+                    alcances (etiquetas del consentimiento), servidor (cinco herramientas, registro de cada llamada),
+                    conexion (§87: la URL y el nombre del servidor según el ambiente, para «Conectar MCP»)
 lib/agente/         el agente de análisis (§62, §63 a demanda): analista (la interfaz Analista y analistaClaude: SDK oficial,
                     claude-opus-5-5, esfuerzo medium, streaming, fallbacks por omisión, sistema cacheado; configurado() sin
                     ANTHROPIC_API_KEY apaga), expediente (puro: lo que lee el modelo, nunca costo), prompt (sistema, mensaje,
@@ -226,7 +227,8 @@ components/ui/      primitivas del sistema de diseño · Notificaciones + avisos
                     desde onSubmit para que React no reinicie el formulario cuando la acción devuelve VALIDACION;
                     useProblemas apaga el error de un campo al corregirlo; useResultadoVivo descarta al cerrar el
                     resultado que quedó en pantalla, que vive fuera del panel → §51) · avisos (Sileo)
-                    · MenuDeUsuario (ficha y cierre de sesión desde la barra superior, <dialog> no modal)
+                    · MenuDeUsuario (ficha, «Conectar MCP» y cierre de sesión desde la barra superior, <dialog> no modal; el panel de
+                    ConectarMcp va fuera del menú → §87)
                     · Desplegable + ListaDeVarios/ListaDeUno (las pastillas de filtro con borrador, «Ninguno» y «Aplicar»;
                     salieron de BarraDeFiltros el 30-sep-2026 porque Análisis las usa igual)
                     · SelectorDeVarios (elegir varios de una lista corta buscando por nombre; fichas con «quitar» y

@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import { menuColapsado, oficinaActiva, requireSession } from "@/lib/auth/session";
+import { conexionMcp, origenDeCabeceras } from "@/lib/mcp/conexion";
 import { can } from "@/lib/auth/permissions";
 import { veOportunidades as puedeVerOportunidades } from "@/lib/domain/opportunityAccess";
 import { contadoresDeNavegacion } from "@/lib/scope/contadores";
@@ -52,6 +54,14 @@ export default async function AppLayout({
   // rol que tiene oportunidades al alcance: Marketing no, y su menú queda en
   // Prospectos y Actividades. Prospectos va en su propia sección.
   const veOportunidades = puedeVerOportunidades(session);
+
+  // §87 · «Conectar MCP» con la URL de este ambiente. Solo para quien ve oportunidades: las herramientas
+  // del MCP son de oportunidades, y para Marketing devolverían vacío.
+  const cabeceras = await headers();
+  const origen = veOportunidades
+    ? origenDeCabeceras({ host: cabeceras.get("host"), proto: cabeceras.get("x-forwarded-proto") })
+    : null;
+  const mcp = origen ? conexionMcp(origen) : null;
   const marketing: Rubro[] = can(session, "VER_PROSPECTOS")
     ? [
         {
@@ -119,6 +129,7 @@ export default async function AppLayout({
         oficinas: session.countryCodes,
         elegirOficina: elegirOficinaAccion,
         buscar: buscarGlobalAccion,
+        mcp,
       }}
     >
       <div className="flex min-h-screen bg-superficie-pagina">

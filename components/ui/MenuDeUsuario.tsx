@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { clsx } from "clsx";
 import type { CountryCode, Role } from "@/lib/dto";
 import { ETIQUETA_ROL, NOMBRE_PAIS } from "@/lib/etiquetas";
+import { useBarra } from "./ContextoDeBarra";
+import { PanelConectarMcp } from "./ConectarMcp";
 import { Boton } from "./primitivas";
 import { SelectorDeTema } from "./SelectorDeTema";
 import { SelectorDePais } from "./SelectorDePais";
@@ -54,6 +56,8 @@ export type UsuarioDeBarra = {
  */
 export function MenuDeUsuario({ usuario }: { usuario: UsuarioDeBarra }) {
   const [abierto, setAbierto] = useState(false);
+  const [mcpAbierto, setMcpAbierto] = useState(false);
+  const { mcp } = useBarra();
   const raiz = useRef<HTMLDivElement>(null);
   const disparador = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
@@ -155,6 +159,23 @@ export function MenuDeUsuario({ usuario }: { usuario: UsuarioDeBarra }) {
             <SelectorDePais />
           </div>
 
+          {/* §87 · la URL del MCP de este ambiente. El panel va fuera del menú: un <dialog> cerrado
+              oculta a sus hijos, y el menú se cierra al abrirlo. */}
+          {mcp && (
+            <div className="mx-4 mt-4 border-t border-borde pt-3">
+              <Boton
+                variante="secundario"
+                className="w-full"
+                onClick={() => {
+                  setAbierto(false);
+                  setMcpAbierto(true);
+                }}
+              >
+                Conectar MCP
+              </Boton>
+            </div>
+          )}
+
           {/* §76 · la única preferencia del menú: cómo se ve la app en este navegador. */}
           <div className="mx-4 mt-4 border-t border-borde pt-3">
             <p className="mb-2 text-xs text-texto-tenue">Tema</p>
@@ -167,6 +188,8 @@ export function MenuDeUsuario({ usuario }: { usuario: UsuarioDeBarra }) {
             </Boton>
           </form>
       </dialog>
+
+      {mcp && <PanelConectarMcp conexion={mcp} abierto={mcpAbierto} alCerrar={() => setMcpAbierto(false)} />}
     </div>
   );
 }

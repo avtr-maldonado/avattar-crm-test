@@ -3851,3 +3851,29 @@ pantalla) antes de que React hidrate. No era un defecto del CRM.
 **Decisión.** `<html>` del layout raíz lleva `suppressHydrationWarning`. Solo silencia los atributos de esa etiqueta, un
 nivel: un desajuste real en los hijos sigue avisando. `data-tema` llega del servidor (§76) y no se ve afectado.
 `tests/arquitectura/tema.test.ts` lo exige.
+
+## 87. «Conectar MCP» en el menú de usuario (14 de diciembre de 2026)
+
+**Qué se pidió.** Un botón que muestre cómo conectar el servidor MCP (§61) desde Claude Code, Claude (claude.ai y
+Desktop) y Codex, con la URL del ambiente donde se abre: producción, DEV, QA y local dan cada uno la suya.
+
+**Decisión.**
+
+- Vive en el menú de usuario, arriba de «Tema». Abre un panel con cuatro filas y «Copiar» en cada una: la URL del
+  servidor, `claude mcp add --transport http <nombre> <url>`, la ruta de conectores de Claude con la URL, y
+  `codex mcp add <nombre> --url <url>`.
+- **La URL sale del ambiente, no de una constante** (`lib/mcp/conexion.ts`, puro y con prueba): `MCP_RESOURCE_URL`,
+  luego `APP_URL` y, si no hay ninguna, el host y el protocolo del request, más `/mcp`. Es el mismo orden que
+  `origenDe` en `lib/mcp/auth.ts`, así que la URL mostrada es la que el servidor anuncia en sus metadatos.
+- **El nombre cambia por ambiente** para poder tener varios conectados en el mismo cliente: `crm.…` da `avattar-crm`,
+  un host que empieza con `avattar-crm` conserva su etiqueta (`avattar-crm-qa`), otro host da `avattar-crm-<etiqueta>` y
+  localhost da `avattar-crm-local`.
+- **Solo lo ven los roles que ven oportunidades** (`veOportunidades`, §66): el MCP lee oportunidades y actividades, y
+  Marketing no tiene nada que leer ahí. El layout no calcula la conexión para ellos y el menú no muestra el botón.
+- El panel se monta **fuera** del `<dialog>` del menú: el menú no es modal y al cerrarse oculta a sus hijos, panel
+  incluido.
+- «Ver agentes conectados», que trae la referencia, se omitió: no existe una pantalla de clientes OAuth autorizados.
+  Si se quiere, es un lector nuevo sobre los grants de Supabase Auth y otra decisión.
+
+**Qué cuesta cambiarlo.** Mostrarlo a todo rol es quitar la condición en `app/(app)/layout.tsx`. Cambiar los nombres
+es `nombreDeServidor` y su prueba.
