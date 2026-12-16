@@ -3877,3 +3877,42 @@ Desktop) y Codex, con la URL del ambiente donde se abre: producción, DEV, QA y 
 
 **Qué cuesta cambiarlo.** Mostrarlo a todo rol es quitar la condición en `app/(app)/layout.tsx`. Cambiar los nombres
 es `nombreDeServidor` y su prueba.
+
+## 88. El folio de la oportunidad es un número desde 4000 (15 de diciembre de 2026)
+
+**Qué se pidió.** Dejar el folio `OPP-AAAA-NNNNN` y usar un identificador numérico simple, compatible con el CRM que
+la organización usaba antes (sus ID llegan a ~3600). La serie del CRM nuevo empieza en 4000 para distinguirse, y las
+oportunidades que ya existían se renumeran: la primera (`OPP-2026-00001`) pasa a 4000 y las demás le siguen.
+
+**Enmienda.** INV-12 y RN-20 decían «consecutivo por año». Ahora es **consecutivo global**: no reinicia en enero.
+Sigue siendo único e inmutable (no cambia al reabrir) y nunca sale de `count() + 1`. Esta migración es la única
+excepción a la inmutabilidad, y queda anotada.
+
+**Decisión.**
+
+- `lib/domain/folio.ts`: `nextFolio(tx)` hace `UPDATE … RETURNING` sobre `opportunity_folio_counter`, una sola fila,
+  dentro de la transacción del alta. Sin la fila, falla; no inventa un punto de partida. No es una secuencia de
+  Postgres porque `nextval` deja huecos cuando el alta se revierte. El folio se queda como texto (`String @unique`):
+  el buscador global lo compara con `contains`, como al nombre.
+- La migración `20261215100000_folio_numerico`, en una transacción:
+  - renumera las de formato OPP en el orden de su folio anterior (año, consecutivo), desde 4000, incluidas las
+    borradas lógicamente;
+  - escribe `CAMBIAR_FOLIO` en `audit_logs` por cada una, sin usuario, con el folio anterior y el nuevo. La
+    bitácora lo muestra como «Folio: OPP-2026-00001 → 4000», y es el mapa para buscar por la referencia vieja o
+    para revertir;
+  - deja el contador en el folio más alto (3999 si no hay ninguna) y borra `folio_counters`;
+  - falla sin cambiar nada si queda un folio que no sea numérico.
+- Se aplica igual en todos los ambientes. En DEV la renumeración compacta los huecos que dejaron las pruebas. En la
+  VPS la aplica `deploy/deploy.sh` al publicar, con un respaldo de la base antes de migrar.
+- Los prospectos no cambian: siguen con `PRO-AAAA-NNNNN` y su propio contador.
+- La siembra de DEV (§15) usa folios numéricos (`4417`…), y el contador nunca retrocede al sembrar.
+
+**Vista previa en producción (15-dic-2026, solo lectura).** Nueve oportunidades, todas con formato OPP y sin huecos:
+`OPP-2026-00001` a `00009` → 4000 a 4008. La siguiente alta toma el 4009.
+
+**Qué cuesta cambiarlo.**
+
+- Otro punto de partida: antes de aplicar, se cambia el 3999 en la migración. Ya aplicada, es una migración nueva
+  que renumera desde `CAMBIAR_FOLIO`.
+- Volver al formato anterior: el mapa inverso está en `audit_logs`, pero también hay que volver a poner el contador
+  por año.

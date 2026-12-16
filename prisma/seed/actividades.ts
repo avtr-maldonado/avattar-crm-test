@@ -18,7 +18,7 @@ import type { OportunidadSeed } from "./datos";
  *
  * Por oportunidad, dos o tres actividades **realizadas** que llegan hasta
  * `lastActivityAt`, y una **pendiente** en `nextActivityAt` si la hay. Las que
- * no tienen próxima —OPP-2026-00374 y OPP-2026-00322— se quedan sin pendiente,
+ * no tienen próxima —4374 y 4322— se quedan sin pendiente,
  * que es exactamente lo que las pone en la tercera lista de la bandeja de
  * trabajo (§12.4) y lo que enciende su bandera (RN-10).
  */

@@ -101,7 +101,7 @@ describe("P-03 · los agregados NO filtran por resta · §5.3", () => {
 
     const nueva = await prisma.opportunity.create({
       data: {
-        folio: "OPP-2099-90001",
+        folio: "990001",
         name: "Caso de prueba · cuenta compartida",
         organizationId: cimarron.id,
         pipelineId: (

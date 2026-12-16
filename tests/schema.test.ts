@@ -115,10 +115,11 @@ describe("schema.prisma · invariantes", () => {
     expect(modelo("Stage")).toMatch(/probability\s+Decimal/);
   });
 
-  it("INV-12 · el folio es único y tiene contador por año (RN-20)", () => {
+  it("INV-12 · el folio es único y tiene un contador global de una fila (RN-20, §88)", () => {
     expect(modelo("Opportunity")).toMatch(/folio\s+String\s+@unique/);
     const contador = modelo("FolioCounter");
-    expect(contador).toMatch(/year\s+Int\s+@id/);
+    expect(contador).toMatch(/id\s+Int\s+@id\s+@default\(1\)/);
+    expect(contador).not.toMatch(/year/);
     expect(contador).toMatch(/lastNumber/);
   });
 

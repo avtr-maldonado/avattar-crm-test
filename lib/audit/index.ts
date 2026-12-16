@@ -83,7 +83,9 @@ export type AuditAction =
   /** Un cliente de IA guardó una recomendación por el MCP (decisiones §61). Entidad `Opportunity`. */
   | "GUARDAR_RECOMENDACION"
   // §62 · la ficha que escribe el agente de análisis.
-  | "GENERAR_ANALISIS";
+  | "GENERAR_ANALISIS"
+  /** §88 · el folio OPP-AAAA-NNNNN pasó a número. Solo lo escribe la migración `folio_numerico`, sin usuario. */
+  | "CAMBIAR_FOLIO";
 
 export type AuditEntry = {
   /** El modelo, en singular y como lo llama Prisma: "Opportunity", "Quote". */

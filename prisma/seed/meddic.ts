@@ -22,8 +22,8 @@ import { PESOS_MEDDIC } from "./datos";
  *   49 · 50 · 51 · 58 · 59 · 60 · 66 · 67 · 68 · 75 · 76 · 77 · 83 · 84 · 85 ·
  *   92 · 93 · 100
  *
- * §15 declara 62 para OPP-2026-00388, y **62 no está en esa lista**: los
- * vecinos son 60 y 66. El 84 de OPP-2026-00417 sí es alcanzable.
+ * §15 declara 62 para 4388, y **62 no está en esa lista**: los
+ * vecinos son 60 y 66. El 84 de 4417 sí es alcanzable.
  *
  * Este módulo toma el puntaje que §15 pide, encuentra la combinación alcanzable
  * más cercana, y distribuye los puntos entre los componentes en el orden en que

@@ -98,7 +98,9 @@ describe("crearOportunidad · INV-12 y el folio", () => {
     if (!r.ok) return;
     creadas.push(r.datos.id);
 
-    expect(r.datos.folio).toMatch(/^OPP-\d{4}-\d{5}$/);
+    // §88 · número consecutivo global, desde 4000.
+    expect(r.datos.folio).toMatch(/^[1-9]\d*$/);
+    expect(Number(r.datos.folio)).toBeGreaterThanOrEqual(4000);
 
     const creada = await prisma.opportunity.findUniqueOrThrow({
       where: { id: r.datos.id },

@@ -55,7 +55,7 @@ export function RubrosNavegacion({
   return (
     <ul className="space-y-0.5">
       {rubros.map((r) => {
-        // `/oportunidades/OPP-2026-00417` mantiene encendido «Oportunidades»:
+        // `/oportunidades/<id>` mantiene encendido «Oportunidades»:
         // el detalle no es otro lugar, es más adentro del mismo.
         const activo = ruta === r.href || ruta.startsWith(`${r.href}/`);
 

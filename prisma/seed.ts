@@ -224,15 +224,18 @@ async function main() {
     oportunidades.set(o.folio, fila.id);
   }
 
-  // El contador queda en el último consecutivo usado, para que la siguiente
-  // alta continúe la serie en vez de chocar con un folio existente (RN-20).
+  // El contador global (§88) queda en el folio más alto, sembrado o creado
+  // antes; nunca retrocede, o la siguiente alta chocaría con un folio existente
+  // (RN-20).
+  const actual = await prisma.folioCounter.findUnique({ where: { id: 1 }, select: { lastNumber: true } });
   const ultimoConsecutivo = Math.max(
-    ...OPORTUNIDADES.map((o) => Number.parseInt(o.folio.slice(-5), 10)),
+    actual?.lastNumber ?? 3999,
+    ...OPORTUNIDADES.map((o) => Number.parseInt(o.folio, 10)),
   );
   await prisma.folioCounter.upsert({
-    where: { year: ANIO_FISCAL },
+    where: { id: 1 },
     update: { lastNumber: ultimoConsecutivo },
-    create: { year: ANIO_FISCAL, lastNumber: ultimoConsecutivo },
+    create: { id: 1, lastNumber: ultimoConsecutivo },
   });
   console.log(`  ${OPORTUNIDADES.length} oportunidades · contador de folio en ${ultimoConsecutivo}`);
 

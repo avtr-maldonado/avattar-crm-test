@@ -66,7 +66,10 @@ improvisar. Detalle en `docs/CRM-AVTR-SPEC.md` §3.
     estancada; el margen bajo dejó de ser bandera (decisiones §27) y se ve en la tarjeta. **Sin
     actividad es abandonada** (§85): nada agendado a futuro, ninguna hecha en N días y más de N días
     de creada; N es `CommercialPolicy.noActivityAfterDays` (14).
-12. **INV-12** El folio es inmutable, incluso al reabrir. Consecutivo **por año**.
+12. **INV-12** El folio es inmutable, incluso al reabrir. ~~Consecutivo por año.~~ **Enmendado el 15-dic-2026
+    (decisiones §88):** un número consecutivo **global** que empieza en 4000 (`4417`), compatible con el ID del CRM
+    anterior; la migración `folio_numerico` renumeró las existentes con `CAMBIAR_FOLIO` en la bitácora. Los
+    prospectos siguen con `PRO-AAAA-NNNNN`.
 13. **INV-13** Las etapas son datos, no `enum`. Un `switch` por nombre de etapa es un defecto.
     **Excepción razonada (§58):** las nueve etapas de un prospecto (`LeadStage`) son valores fijos
     porque cada una tiene comportamiento propio, como `OpportunityStatus`; la tabla de transiciones

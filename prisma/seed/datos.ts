@@ -348,29 +348,29 @@ export type OportunidadSeed = {
  * y 00304 estancadas. El margen ya no es bandera (§27, §33).
  */
 export const OPORTUNIDADES: OportunidadSeed[] = [
-  { folio: "OPP-2026-00417", name: "Migración ERP a nube privada", organizacion: "Aceros del Norte", etapa: "Negociación", amount: "2850000", grossMargin: "0.3100", expectedCloseDate: "2026-10-15", propietario: "JM", businessType: "NUEVO", forecastCategory: "COMPROMISO", diasEnEtapa: 8, proximaActividadEnDias: 3, meddicScore: 84 },
-  { folio: "OPP-2026-00402", name: "Plataforma de trazabilidad", organizacion: "Farmacéutica Anáhuac", etapa: "Propuesta", amount: "1975000", grossMargin: "0.2700", expectedCloseDate: "2026-11-20", propietario: "PE", businessType: "NUEVO", forecastCategory: "MEJOR_CASO", diasEnEtapa: 12, proximaActividadEnDias: 5, meddicScore: 55 },
-  { folio: "OPP-2026-00388", name: "Renovación licencias CRM 2027", organizacion: "Grupo Industrial Bajío", etapa: "Cierre", amount: "1240000", grossMargin: "0.0900", expectedCloseDate: "2026-09-30", propietario: "AL", businessType: "RENOVACION", forecastCategory: "COMPROMISO", diasEnEtapa: 6, proximaActividadEnDias: 2, meddicScore: 62 },
-  { folio: "OPP-2026-00374", name: "Trazabilidad de flota", organizacion: "Transportes Anáhuac", etapa: "Descubrimiento", amount: "918000", grossMargin: "0.3400", expectedCloseDate: "2026-12-10", propietario: "GD", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 9, proximaActividadEnDias: null, meddicScore: 28 },
-  { folio: "OPP-2026-00369", name: "Portal de proveedores", organizacion: "Insumos Médicos Reforma", etapa: "Propuesta", amount: "615000", grossMargin: "0.2200", expectedCloseDate: "2026-11-27", propietario: "AL", businessType: "EXPANSION", forecastCategory: "PIPELINE", diasEnEtapa: 15, proximaActividadEnDias: 6, meddicScore: 48 },
-  { folio: "OPP-2026-00355", name: "Mesa de servicio 8x5", organizacion: "Logística Tepeyac", etapa: "Negociación", amount: "588000", grossMargin: "0.3800", expectedCloseDate: "2026-09-28", propietario: "AL", businessType: "NUEVO", forecastCategory: "MEJOR_CASO", diasEnEtapa: 26, proximaActividadEnDias: 4, meddicScore: 58 },
-  { folio: "OPP-2026-00341", name: "Licenciamiento obra civil", organizacion: "Constructora Zaragoza", etapa: "Calificación", amount: "430000", grossMargin: "0.1100", expectedCloseDate: "2026-11-18", propietario: "JM", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 5, proximaActividadEnDias: 7, meddicScore: 12 },
-  { folio: "OPP-2026-00337", name: "Diagnóstico de procesos comerciales", organizacion: "Seguros Altamira", etapa: "Calificación", amount: "386000", grossMargin: "0.4400", expectedCloseDate: "2026-09-12", propietario: "PE", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 4, proximaActividadEnDias: 2, meddicScore: 18 },
-  { folio: "OPP-2026-00330", name: "Bolsa de desarrollo a la medida", organizacion: "Redes y Soluciones MX", etapa: "Descubrimiento", amount: "297000", grossMargin: "0.2900", expectedCloseDate: "2026-10-22", propietario: "AL", businessType: "EXPANSION", forecastCategory: "PIPELINE", diasEnEtapa: 11, proximaActividadEnDias: 5, meddicScore: 34 },
-  { folio: "OPP-2026-00322", name: "Automatización de reportes", organizacion: "Alimentos del Pacífico", etapa: "Calificación", amount: "245000", grossMargin: "0.3600", expectedCloseDate: "2026-10-06", propietario: "VD", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 7, proximaActividadEnDias: null, meddicScore: 15 },
-  { folio: "OPP-2026-00318", name: "Ciberseguridad perimetral", organizacion: "Hidrosistemas del Valle", etapa: "Cierre", amount: "1105000", grossMargin: "0.2500", expectedCloseDate: "2026-09-12", propietario: "JM", businessType: "EXPANSION", forecastCategory: "COMPROMISO", diasEnEtapa: 5, proximaActividadEnDias: 1, meddicScore: 76 },
-  { folio: "OPP-2026-00311", name: "Data platform corporativa", organizacion: "Energía Solar Sonora", etapa: "Descubrimiento", amount: "760000", grossMargin: "0.3000", expectedCloseDate: "2027-01-05", propietario: "GD", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 14, proximaActividadEnDias: 8, meddicScore: 31 },
-  { folio: "OPP-2026-00304", name: "Nube híbrida manufactura", organizacion: "Cimarrón Manufactura", etapa: "Propuesta", amount: "522000", grossMargin: "0.1900", expectedCloseDate: "2026-10-14", propietario: "PE", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 34, proximaActividadEnDias: 9, meddicScore: 41 },
-  { folio: "OPP-2026-00298", name: "Soporte administrado datacenter", organizacion: "Nexus Datacenter", etapa: "Negociación", amount: "690000", grossMargin: "0.3300", expectedCloseDate: "2026-10-02", propietario: "VD", businessType: "EXPANSION", forecastCategory: "MEJOR_CASO", diasEnEtapa: 10, proximaActividadEnDias: 3, meddicScore: 66 },
+  { folio: "4417", name: "Migración ERP a nube privada", organizacion: "Aceros del Norte", etapa: "Negociación", amount: "2850000", grossMargin: "0.3100", expectedCloseDate: "2026-10-15", propietario: "JM", businessType: "NUEVO", forecastCategory: "COMPROMISO", diasEnEtapa: 8, proximaActividadEnDias: 3, meddicScore: 84 },
+  { folio: "4402", name: "Plataforma de trazabilidad", organizacion: "Farmacéutica Anáhuac", etapa: "Propuesta", amount: "1975000", grossMargin: "0.2700", expectedCloseDate: "2026-11-20", propietario: "PE", businessType: "NUEVO", forecastCategory: "MEJOR_CASO", diasEnEtapa: 12, proximaActividadEnDias: 5, meddicScore: 55 },
+  { folio: "4388", name: "Renovación licencias CRM 2027", organizacion: "Grupo Industrial Bajío", etapa: "Cierre", amount: "1240000", grossMargin: "0.0900", expectedCloseDate: "2026-09-30", propietario: "AL", businessType: "RENOVACION", forecastCategory: "COMPROMISO", diasEnEtapa: 6, proximaActividadEnDias: 2, meddicScore: 62 },
+  { folio: "4374", name: "Trazabilidad de flota", organizacion: "Transportes Anáhuac", etapa: "Descubrimiento", amount: "918000", grossMargin: "0.3400", expectedCloseDate: "2026-12-10", propietario: "GD", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 9, proximaActividadEnDias: null, meddicScore: 28 },
+  { folio: "4369", name: "Portal de proveedores", organizacion: "Insumos Médicos Reforma", etapa: "Propuesta", amount: "615000", grossMargin: "0.2200", expectedCloseDate: "2026-11-27", propietario: "AL", businessType: "EXPANSION", forecastCategory: "PIPELINE", diasEnEtapa: 15, proximaActividadEnDias: 6, meddicScore: 48 },
+  { folio: "4355", name: "Mesa de servicio 8x5", organizacion: "Logística Tepeyac", etapa: "Negociación", amount: "588000", grossMargin: "0.3800", expectedCloseDate: "2026-09-28", propietario: "AL", businessType: "NUEVO", forecastCategory: "MEJOR_CASO", diasEnEtapa: 26, proximaActividadEnDias: 4, meddicScore: 58 },
+  { folio: "4341", name: "Licenciamiento obra civil", organizacion: "Constructora Zaragoza", etapa: "Calificación", amount: "430000", grossMargin: "0.1100", expectedCloseDate: "2026-11-18", propietario: "JM", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 5, proximaActividadEnDias: 7, meddicScore: 12 },
+  { folio: "4337", name: "Diagnóstico de procesos comerciales", organizacion: "Seguros Altamira", etapa: "Calificación", amount: "386000", grossMargin: "0.4400", expectedCloseDate: "2026-09-12", propietario: "PE", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 4, proximaActividadEnDias: 2, meddicScore: 18 },
+  { folio: "4330", name: "Bolsa de desarrollo a la medida", organizacion: "Redes y Soluciones MX", etapa: "Descubrimiento", amount: "297000", grossMargin: "0.2900", expectedCloseDate: "2026-10-22", propietario: "AL", businessType: "EXPANSION", forecastCategory: "PIPELINE", diasEnEtapa: 11, proximaActividadEnDias: 5, meddicScore: 34 },
+  { folio: "4322", name: "Automatización de reportes", organizacion: "Alimentos del Pacífico", etapa: "Calificación", amount: "245000", grossMargin: "0.3600", expectedCloseDate: "2026-10-06", propietario: "VD", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 7, proximaActividadEnDias: null, meddicScore: 15 },
+  { folio: "4318", name: "Ciberseguridad perimetral", organizacion: "Hidrosistemas del Valle", etapa: "Cierre", amount: "1105000", grossMargin: "0.2500", expectedCloseDate: "2026-09-12", propietario: "JM", businessType: "EXPANSION", forecastCategory: "COMPROMISO", diasEnEtapa: 5, proximaActividadEnDias: 1, meddicScore: 76 },
+  { folio: "4311", name: "Data platform corporativa", organizacion: "Energía Solar Sonora", etapa: "Descubrimiento", amount: "760000", grossMargin: "0.3000", expectedCloseDate: "2027-01-05", propietario: "GD", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 14, proximaActividadEnDias: 8, meddicScore: 31 },
+  { folio: "4304", name: "Nube híbrida manufactura", organizacion: "Cimarrón Manufactura", etapa: "Propuesta", amount: "522000", grossMargin: "0.1900", expectedCloseDate: "2026-10-14", propietario: "PE", businessType: "NUEVO", forecastCategory: "PIPELINE", diasEnEtapa: 34, proximaActividadEnDias: 9, meddicScore: 41 },
+  { folio: "4298", name: "Soporte administrado datacenter", organizacion: "Nexus Datacenter", etapa: "Negociación", amount: "690000", grossMargin: "0.3300", expectedCloseDate: "2026-10-02", propietario: "VD", businessType: "EXPANSION", forecastCategory: "MEJOR_CASO", diasEnEtapa: 10, proximaActividadEnDias: 3, meddicScore: 66 },
 ];
 
 /**
  * MEDDIC de las oportunidades que §15 detalla.
  *
- * OPP-2026-00417 en 84 con los seis trabajados; OPP-2026-00388 por debajo del
+ * 4417 en 84 con los seis trabajados; 4388 por debajo del
  * mínimo de cierre, para que la validación se vea en la demostración.
  *
- * **§15 declara 62 para OPP-2026-00388, y 62 es imposible.** Con la fórmula de
+ * **§15 declara 62 para 4388, y 62 es imposible.** Con la fórmula de
  * §7.2 y los pesos de Q-08 solo 33 puntajes son alcanzables, y ese no es uno:
  * los vecinos son 60 y 66. El detalle de abajo produce 66, que sigue estando
  * por debajo del mínimo de cierre (70) y por lo tanto conserva lo que el
@@ -380,7 +380,7 @@ export const MEDDIC_DETALLADO: Record<
   string,
   Partial<Record<MeddicComponent, { status: MeddicStatus; evidence: string; persona?: string }>>
 > = {
-  "OPP-2026-00417": {
+  "4417": {
     METRICAS: { status: "CONFIRMADO", evidence: "Ahorro estimado de 4.2 M anuales en licenciamiento y operación, validado con Finanzas." },
     DECISOR_ECONOMICO: { status: "CONFIRMADO", evidence: "Mariana Robles firma el presupuesto. Reunión del 12 de agosto.", persona: "Mariana Robles" },
     CRITERIOS_DECISION: { status: "CONFIRMADO", evidence: "Disponibilidad 99.9 %, migración sin corte mayor a 4 h, soporte 24x7 local." },
@@ -388,7 +388,7 @@ export const MEDDIC_DETALLADO: Record<
     DOLOR_IDENTIFICADO: { status: "PARCIAL", evidence: "El CIO reconoce las caídas en cierre de mes; falta que Finanzas cuantifique lo que cuestan." },
     CAMPEON: { status: "CONFIRMADO", evidence: "Óscar Villareal empuja el proyecto y nos abre agenda con el comité.", persona: "Óscar Villareal" },
   },
-  "OPP-2026-00388": {
+  "4388": {
     METRICAS: { status: "CONFIRMADO", evidence: "Renovación a valor conocido; el ahorro es de continuidad, no incremental." },
     DECISOR_ECONOMICO: { status: "PARCIAL", evidence: "Identificado el Director de Administración; falta contactarlo directamente." },
     CRITERIOS_DECISION: { status: "CONFIRMADO", evidence: "Precio y continuidad del servicio. Sin cambios de alcance." },

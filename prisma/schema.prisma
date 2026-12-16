@@ -12,7 +12,7 @@
 //
 // Invariantes que este archivo hace cumplir:
 //   INV-03  todo importe es Decimal(18,4); los porcentajes son fracción
-//   INV-12  el folio es único e inmutable, consecutivo por año
+//   INV-12  el folio es único e inmutable; número consecutivo global desde 4000 (§88)
 //   INV-13  las etapas son tabla, no enum
 //   INV-15  borrado lógico con deletedAt en las entidades de negocio
 // ═══════════════════════════════════════════════════════════════════════════
@@ -406,8 +406,9 @@ model PersonShare {
 
 model Opportunity {
   id    String @id @default(cuid())
-  /// INV-12 · formato OPP-AAAA-NNNNN, consecutivo por año. Inmutable, incluso
-  /// al reabrir. Se genera con FolioCounter, nunca con count()+1 (RN-20).
+  /// INV-12 · un número (`4417`), consecutivo global desde 4000 (§88). Inmutable,
+  /// incluso al reabrir. Se genera con FolioCounter, nunca con count()+1 (RN-20).
+  /// Texto, no Int: el buscador global lo compara con `contains` como al nombre.
   folio String @unique
   name  String
 
@@ -494,14 +495,16 @@ model Opportunity {
   @@map("opportunities")
 }
 
-/// RN-20 · consecutivo por año. Se opera con UPDATE … RETURNING dentro de la
-/// transacción de alta. NUNCA con count()+1: dos altas simultáneas colisionan.
-/// El esquema anterior usaba una secuencia global, que no reinicia en enero.
+/// RN-20 enmendada (§88) · una sola fila, consecutivo global. Se opera con
+/// UPDATE … RETURNING dentro de la transacción de alta. NUNCA con count()+1: dos
+/// altas simultáneas colisionan. Tampoco secuencia: nextval deja huecos al
+/// revertir. El punto de partida (3999 → el primer folio es 4000) lo fijó la
+/// migración `folio_numerico`.
 model FolioCounter {
-  year       Int @id
-  lastNumber Int @default(0) @map("last_number")
+  id         Int @id @default(1)
+  lastNumber Int @map("last_number")
 
-  @@map("folio_counters")
+  @@map("opportunity_folio_counter")
 }
 
 /// Historial de etapas, incluidos los retrocesos. Base del ciclo de venta y de

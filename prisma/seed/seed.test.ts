@@ -40,12 +40,12 @@ describe("seed §15 · totales del prototipo", () => {
     const r = await resumenDeRiesgo("MX", AHORA);
     const porFolio = Object.fromEntries(r.detalle.map((d) => [d.folio, d.banderas.sort()]));
 
-    expect(porFolio["OPP-2026-00388"]).toEqual(["MARGEN_BAJO"]);
-    expect(porFolio["OPP-2026-00341"]).toEqual(["MARGEN_BAJO"]);
-    expect(porFolio["OPP-2026-00304"]).toEqual(["ESTANCADA", "MARGEN_BAJO"]);
-    expect(porFolio["OPP-2026-00374"]).toEqual(["SIN_ACTIVIDAD"]);
-    expect(porFolio["OPP-2026-00322"]).toEqual(["SIN_ACTIVIDAD"]);
-    expect(porFolio["OPP-2026-00355"]).toEqual(["ESTANCADA"]);
+    expect(porFolio["4388"]).toEqual(["MARGEN_BAJO"]);
+    expect(porFolio["4341"]).toEqual(["MARGEN_BAJO"]);
+    expect(porFolio["4304"]).toEqual(["ESTANCADA", "MARGEN_BAJO"]);
+    expect(porFolio["4374"]).toEqual(["SIN_ACTIVIDAD"]);
+    expect(porFolio["4322"]).toEqual(["SIN_ACTIVIDAD"]);
+    expect(porFolio["4355"]).toEqual(["ESTANCADA"]);
     // Las otras ocho, sin banderas.
     expect(Object.keys(porFolio)).toHaveLength(6);
   });
@@ -180,7 +180,7 @@ describe("seed §15 · integridad del escenario", () => {
   it("solo 33 puntajes son alcanzables, y 62 no es uno de ellos", () => {
     // El hallazgo que forzó derivar los componentes en vez de capturar el
     // número: con la fórmula de §7.2 y los pesos de Q-08 el puntaje salta en
-    // escalones. §15 declara 62 para OPP-2026-00388 y ese valor no existe.
+    // escalones. §15 declara 62 para 4388 y ese valor no existe.
     const alcanzables = new Set<number>();
     for (let suma = 0; suma <= 10; suma++) {
       for (let dolor = 0; dolor <= 2; dolor++) {
@@ -194,20 +194,20 @@ describe("seed §15 · integridad del escenario", () => {
     expect(alcanzables.has(66)).toBe(true);
   });
 
-  it("OPP-2026-00417 llega a los 84 que §15 declara", async () => {
+  it("4417 llega a los 84 que §15 declara", async () => {
     const o = await prisma.opportunity.findUniqueOrThrow({
-      where: { folio: "OPP-2026-00417" },
+      where: { folio: "4417" },
       select: { meddicScore: true },
     });
     expect(o.meddicScore).toBe(84);
   });
 
-  it("OPP-2026-00388 queda bajo el mínimo de cierre, que es lo que importa", async () => {
+  it("4388 queda bajo el mínimo de cierre, que es lo que importa", async () => {
     // §15 pedía 62; la fórmula da 66. Lo que el escenario quería demostrar
     // —que la validación de cierre se vea— se conserva igual.
     const [o, politica] = await Promise.all([
       prisma.opportunity.findUniqueOrThrow({
-        where: { folio: "OPP-2026-00388" },
+        where: { folio: "4388" },
         select: { meddicScore: true },
       }),
       prisma.commercialPolicy.findUniqueOrThrow({ where: { countryCode: "MX" } }),
@@ -218,7 +218,7 @@ describe("seed §15 · integridad del escenario", () => {
   it("MEDDIC E y C están anclados a personas reales (§2.1)", async () => {
     const anclados = await prisma.meddicComponentAssessment.findMany({
       where: {
-        opportunity: { folio: "OPP-2026-00417" },
+        opportunity: { folio: "4417" },
         component: { in: ["DECISOR_ECONOMICO", "CAMPEON"] },
         status: "CONFIRMADO",
       },
@@ -244,19 +244,15 @@ describe("seed §15 · integridad del escenario", () => {
      * Lo que de verdad hay que garantizar es que la siguiente alta no choque
      * con nada sembrado.
      */
-    const contador = await prisma.folioCounter.findUniqueOrThrow({ where: { year: 2026 } });
-    const maximoSembrado = Math.max(
-      ...OPORTUNIDADES.map((o) => Number.parseInt(o.folio.slice(-5), 10)),
-    );
+    const contador = await prisma.folioCounter.findUniqueOrThrow({ where: { id: 1 } });
+    const maximoSembrado = Math.max(...OPORTUNIDADES.map((o) => Number.parseInt(o.folio, 10)));
     expect(contador.lastNumber).toBeGreaterThanOrEqual(maximoSembrado);
 
     // Y que ningún folio sembrado esté por encima del contador, que sería la
     // forma real de que la siguiente alta colisionara.
     const folios = await prisma.opportunity.findMany({ select: { folio: true } });
     for (const { folio } of folios) {
-      const [, anio, consecutivo] = folio.match(/^OPP-(\d{4})-(\d{5})$/) ?? [];
-      if (anio !== "2026") continue;
-      expect(Number.parseInt(consecutivo, 10), folio).toBeLessThanOrEqual(contador.lastNumber);
+      expect(Number.parseInt(folio, 10), folio).toBeLessThanOrEqual(contador.lastNumber);
     }
   });
 

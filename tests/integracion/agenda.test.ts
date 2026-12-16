@@ -82,13 +82,13 @@ describe("bandeja de trabajo · §12.4", () => {
 
 describe("bandeja · oportunidades sin próximo paso · RN-10", () => {
   it("incluye las dos que el seed dejó sin próxima actividad", async () => {
-    // OPP-2026-00374 y OPP-2026-00322 son las que §15 marca «sin actividad».
+    // 4374 y 4322 son las que §15 marca «sin actividad».
     const jorge = await sesionDe("jm@avattar.com");
     const b = await bandejaDeTrabajo(jorge, AHORA);
     const folios = b.sinProxima.map((o) => o.folio);
 
-    expect(folios).toContain("OPP-2026-00374");
-    expect(folios).toContain("OPP-2026-00322");
+    expect(folios).toContain("4374");
+    expect(folios).toContain("4322");
   });
 
   it("solo trae oportunidades ABIERTAS", async () => {
@@ -172,7 +172,7 @@ describe("actividades del seed · consistencia con las fechas", () => {
   });
 
   it("las dos sin próxima actividad no tienen ninguna pendiente", async () => {
-    for (const folio of ["OPP-2026-00374", "OPP-2026-00322"]) {
+    for (const folio of ["4374", "4322"]) {
       const pendientes = await prisma.activity.count({
         where: { opportunity: { folio }, completedAt: null },
       });

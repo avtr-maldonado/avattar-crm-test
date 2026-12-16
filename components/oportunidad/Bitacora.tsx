@@ -111,6 +111,7 @@ const ETIQUETA: Record<TipoDeEvento, string> = {
   PERDIDA: "Perdida",
   REAPERTURA: "Reabierta",
   RECOMENDACION: "Recomendación",
+  FOLIO: "Folio",
 };
 
 const TONO: Record<TipoDeEvento, "neutro" | "acento" | "exito" | "alerta" | "peligro"> = {
@@ -124,6 +125,7 @@ const TONO: Record<TipoDeEvento, "neutro" | "acento" | "exito" | "alerta" | "pel
   PERDIDA: "peligro",
   REAPERTURA: "acento",
   RECOMENDACION: "acento",
+  FOLIO: "neutro",
 };
 
 const ICONO: Record<TipoDeEvento, NombreDeIcono> = {
@@ -137,4 +139,5 @@ const ICONO: Record<TipoDeEvento, NombreDeIcono> = {
   PERDIDA: "oportunidades",
   REAPERTURA: "oportunidades",
   RECOMENDACION: "analisis",
+  FOLIO: "oportunidades",
 };

@@ -286,3 +286,23 @@ describe("GENERAR_ANALISIS · la ficha que escribe el agente (§62)", () => {
     expect(filtrarBitacora(eventos, "cambios").some((e) => e.id === "g1")).toBe(true);
   });
 });
+
+describe("el folio renumerado en la bitácora · decisiones §88", () => {
+  it("la migración deja el folio anterior y el nuevo, sin usuario", () => {
+    const fuentes: FuentesDeBitacora = {
+      ...BASE,
+      auditoria: [
+        {
+          id: "f1",
+          at: new Date("2026-12-15T15:00:00Z"),
+          action: "CAMBIAR_FOLIO",
+          before: { folio: "OPP-2026-00001" },
+          after: { folio: "4000" },
+          byUser: null,
+        },
+      ],
+    };
+    const e = construirBitacora(fuentes).find((x) => x.id === "f1");
+    expect(e).toMatchObject({ tipo: "FOLIO", titulo: "Folio: OPP-2026-00001 → 4000" });
+  });
+});

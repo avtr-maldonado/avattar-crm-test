@@ -23,7 +23,9 @@ export type TipoDeEvento =
   | "PERDIDA"
   | "REAPERTURA"
   /** §61 · una recomendación guardada desde un cliente de IA por el MCP. */
-  | "RECOMENDACION";
+  | "RECOMENDACION"
+  /** §88 · el folio anterior y el numérico, para encontrarla por la referencia vieja. */
+  | "FOLIO";
 
 export type FiltroDeBitacora = "todo" | "etapas" | "cotizacion" | "actividades" | "cambios";
 
@@ -192,6 +194,16 @@ function eventoDeAuditoria(
         detalle: modelo ? `Modelo: ${modelo}` : undefined,
       };
     }
+
+    // §88 · la renumeración del folio; la escribió la migración, sin usuario.
+    case "CAMBIAR_FOLIO":
+      return {
+        id: a.id,
+        tipo: "FOLIO",
+        cuando: a.at,
+        quien: a.byUser?.name ?? "Sistema",
+        titulo: `Folio: ${String(antes.folio ?? "")} → ${String(despues.folio ?? "")}`,
+      };
 
     // §55 · la fecha ganada se corrigió después de cerrar: mueve el avance de cuota.
     case "CAMBIAR_FECHA_GANADA":

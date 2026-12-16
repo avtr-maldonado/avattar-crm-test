@@ -170,10 +170,9 @@ export type EntradaDeAlta = {
  * es la basura que nadie limpia nunca. Aquí, o se crean las tres o no se crea
  * ninguna.
  *
- * El folio se reserva con `nextFolio`, que hace un `INSERT … ON CONFLICT DO
- * UPDATE … RETURNING` atómico dentro de esa misma transacción. **Nunca
- * `count() + 1`**: ese era el defecto del esquema archivado, que además no
- * reiniciaba en enero.
+ * El folio se reserva con `nextFolio`, un `UPDATE … RETURNING` atómico sobre
+ * el contador global dentro de esa misma transacción (§88). **Nunca
+ * `count() + 1`**: ese era el defecto del esquema archivado.
  */
 export async function crearOportunidad(
   session: Session,
@@ -341,7 +340,7 @@ export async function crearOportunidad(
       primaryPersonId = persona.id;
     }
 
-    const folio = await nextFolio(tx, ahora.getFullYear());
+    const folio = await nextFolio(tx);
 
     const oportunidad = await tx.opportunity.create({
       data: {

@@ -51,18 +51,18 @@ describe("P-02 · alcance", () => {
     // Distinguir «no existe» de «existe pero no es tuya» le confirmaría a
     // Paulina que la oportunidad de Jorge existe. La pantalla da 404 en ambos.
     const paulina = await sesionDe("pe@avattar.com");
-    expect(await detallePorFolio(paulina, "OPP-2026-00417")).toBeNull();
+    expect(await detallePorFolio(paulina, "4417")).toBeNull();
   });
 
   it("un vendedor sí alcanza la suya", async () => {
     const paulina = await sesionDe("pe@avattar.com");
-    const suya = await detallePorFolio(paulina, "OPP-2026-00402");
-    expect(suya?.folio).toBe("OPP-2026-00402");
+    const suya = await detallePorFolio(paulina, "4402");
+    expect(suya?.folio).toBe("4402");
   });
 
   it("el gerente alcanza las de su oficina", async () => {
     const jorge = await sesionDe("jm@avattar.com");
-    expect((await detallePorFolio(jorge, "OPP-2026-00402"))?.folio).toBe("OPP-2026-00402");
+    expect((await detallePorFolio(jorge, "4402"))?.folio).toBe("4402");
   });
 });
 
@@ -70,7 +70,7 @@ describe("P-02 · INV-02, el costo no sale sin permiso", () => {
   it("la respuesta de un vendedor NO trae grossProfit ni totalCost", async () => {
     // AC-03 · verificable inspeccionando las claves, no la pantalla.
     const paulina = await sesionDe("pe@avattar.com");
-    const detalle = await detallePorFolio(paulina, "OPP-2026-00402");
+    const detalle = await detallePorFolio(paulina, "4402");
     const serializado = JSON.stringify(detalle);
 
     expect(serializado).not.toContain("grossProfit");
@@ -82,7 +82,7 @@ describe("P-02 · INV-02, el costo no sale sin permiso", () => {
 
   it("la de un gerente sí trae las columnas de costo cuando hay cotización", async () => {
     const jorge = await sesionDe("jm@avattar.com");
-    const detalle = await detallePorFolio(jorge, "OPP-2026-00417");
+    const detalle = await detallePorFolio(jorge, "4417");
     // El seed de E0 no crea cotizaciones congeladas: llegan con E2. Lo que se
     // verifica aquí es que el SELECTOR las pide, no que existan filas.
     expect(detalle).not.toBeNull();
@@ -93,7 +93,7 @@ describe("P-02 · INV-02, el costo no sale sin permiso", () => {
 describe("P-02 · lista de requisitos · RN-02", () => {
   it("dice exactamente qué falta para avanzar, con la cifra concreta", async () => {
     const jorge = await sesionDe("jm@avattar.com");
-    const o = (await detallePorFolio(jorge, "OPP-2026-00417"))!;
+    const o = (await detallePorFolio(jorge, "4417"))!;
     const politica = await getCommercialPolicy("MX");
 
     // 00417 está en Negociación; la siguiente es Cierre.
@@ -119,8 +119,8 @@ describe("P-02 · lista de requisitos · RN-02", () => {
     const jorge = await sesionDe("jm@avattar.com");
     const politica = await getCommercialPolicy("MX");
 
-    const alta = (await detallePorFolio(jorge, "OPP-2026-00417"))!;
-    const baja = (await detallePorFolio(jorge, "OPP-2026-00388"))!;
+    const alta = (await detallePorFolio(jorge, "4417"))!;
+    const baja = (await detallePorFolio(jorge, "4388"))!;
 
     const ctxAlta = contextoDeCompuerta(alta, politica);
     const ctxBaja = contextoDeCompuerta(baja, politica);
@@ -138,7 +138,7 @@ describe("P-02 · lista de requisitos · RN-02", () => {
     // Es distinto de «cuadran en cero»: no hay contra qué comparar, y el
     // mensaje debe decir eso en vez de afirmar una diferencia falsa.
     const jorge = await sesionDe("jm@avattar.com");
-    const o = (await detallePorFolio(jorge, "OPP-2026-00417"))!;
+    const o = (await detallePorFolio(jorge, "4417"))!;
     const politica = await getCommercialPolicy("MX");
     const ctx = contextoDeCompuerta(o, politica);
 
@@ -152,19 +152,19 @@ describe("P-02 · lista de requisitos · RN-02", () => {
     const politica = await getCommercialPolicy("MX");
 
     // 00417 tiene DECISOR_ECONOMICO confirmado y ligado a Mariana Robles.
-    const conDecisor = (await detallePorFolio(jorge, "OPP-2026-00417"))!;
+    const conDecisor = (await detallePorFolio(jorge, "4417"))!;
     expect(evaluateGate(["MEDDIC_E_CONFIRMADO"], contextoDeCompuerta(conDecisor, politica)).ok)
       .toBe(true);
 
     // 00388 lo tiene en PARCIAL: identificado pero no contactado.
-    const sinDecisor = (await detallePorFolio(jorge, "OPP-2026-00388"))!;
+    const sinDecisor = (await detallePorFolio(jorge, "4388"))!;
     expect(evaluateGate(["MEDDIC_E_CONFIRMADO"], contextoDeCompuerta(sinDecisor, politica)).ok)
       .toBe(false);
   });
 
   it("la etapa de Calificación no tiene requisitos: nada estorba al alta", async () => {
     const jorge = await sesionDe("jm@avattar.com");
-    const o = (await detallePorFolio(jorge, "OPP-2026-00341"))!;
+    const o = (await detallePorFolio(jorge, "4341"))!;
     expect(o.stage.name).toBe("Calificación");
 
     const siguiente = o.pipeline.stages.find((e) => e.position === o.stage.position + 1)!;
@@ -177,7 +177,7 @@ describe("P-02 · lista de requisitos · RN-02", () => {
 describe("P-02 · comité de compra", () => {
   it("Aceros del Norte trae sus cuatro personas con su rol", async () => {
     const jorge = await sesionDe("jm@avattar.com");
-    const o = (await detallePorFolio(jorge, "OPP-2026-00417"))!;
+    const o = (await detallePorFolio(jorge, "4417"))!;
 
     expect(o.organization.people).toHaveLength(4);
     const roles = o.organization.people
@@ -191,7 +191,7 @@ describe("P-02 · comité de compra", () => {
     // «Así el comité de compra del prototipo y MEDDIC son la misma información,
     // no dos capturas.»
     const jorge = await sesionDe("jm@avattar.com");
-    const o = (await detallePorFolio(jorge, "OPP-2026-00417"))!;
+    const o = (await detallePorFolio(jorge, "4417"))!;
 
     const anclados = o.meddic.filter(
       (m) => m.component === "DECISOR_ECONOMICO" || m.component === "CAMPEON",
