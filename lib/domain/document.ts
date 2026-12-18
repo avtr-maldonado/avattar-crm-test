@@ -1,6 +1,7 @@
 import { falla, ok, type ResultadoAccion } from "@/lib/acciones";
 import { anotarCambio } from "./fichaDeAnalisis";
 import type { Session } from "@/lib/auth/permissions";
+import { esCorreo, FORMATOS_ACEPTADOS, formatoAceptado, nombreSeguro } from "./formatoDeArchivo";
 import { puedeEditarOportunidad, SOLO_PROPIETARIO_O_GERENCIA } from "./opportunityAccess";
 import { prisma } from "@/lib/db";
 import { createServiceRoleClient } from "@/lib/supabase/server";
@@ -28,27 +29,6 @@ const BUCKET = "documentos";
 
 /** Diez minutos: suficiente para abrir el archivo, corto para que no circule. */
 const VIGENCIA_DE_LA_FIRMA = 600;
-
-/**
- * Lo que se acepta subir.
- *
- * Lista blanca, no lista negra: enumerar lo prohibido deja fuera lo que nadie
- * previó, y un `.html` o un `.svg` servidos desde el mismo origen son un vector
- * de scripting.
- */
-const TIPOS_PERMITIDOS = new Set([
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "application/vnd.ms-powerpoint",
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  "image/png",
-  "image/jpeg",
-  "text/plain",
-  "text/csv",
-]);
 
 /** El tope de un documento. `next.config.ts` deja pasar envíos un poco más grandes (§70; lo vigila tests/arquitectura/limites.test.ts). */
 export const TAMANO_MAXIMO = 25 * 1024 * 1024;
@@ -81,10 +61,13 @@ export async function subirDocumento(
       mensaje: `El archivo pesa ${(archivo.size / 1024 / 1024).toFixed(1)} MB y el máximo son 25 MB.`,
     });
   }
-  if (!TIPOS_PERMITIDOS.has(archivo.type)) {
+  // Lista blanca (§89): el correo (.msg, .eml) se reconoce por extensión porque el navegador
+  // no siempre manda su tipo; se guarda con el tipo normalizado.
+  const mimeType = formatoAceptado(archivo.name, archivo.type);
+  if (!mimeType) {
     return falla("VALIDACION", {
       campo: "archivo",
-      mensaje: `No se aceptan archivos de tipo «${archivo.type || "desconocido"}». Sí: PDF, Word, Excel, PowerPoint, imágenes y texto.`,
+      mensaje: `No se aceptan archivos de tipo «${archivo.type || "desconocido"}». Sí: ${FORMATOS_ACEPTADOS}.`,
     });
   }
 
@@ -105,12 +88,12 @@ export async function subirDocumento(
 
   // La ruta lleva la oportunidad y la versión: dos archivos con el mismo nombre
   // nunca se pisan, y el anterior sigue descargable.
-  const storageKey = `${detalle.id}/${version}-${Date.now()}-${sanitizar(archivo.name)}`;
+  const storageKey = `${detalle.id}/${version}-${Date.now()}-${nombreSeguro(archivo.name)}`;
 
   const supabase = createServiceRoleClient();
   const { error } = await supabase.storage
     .from(BUCKET)
-    .upload(storageKey, archivo, { contentType: archivo.type, upsert: false });
+    .upload(storageKey, archivo, { contentType: mimeType, upsert: false });
 
   if (error) {
     return falla("CONFLICTO", `No se pudo guardar el archivo: ${error.message}`);
@@ -125,7 +108,7 @@ export async function subirDocumento(
       version,
       storageKey,
       sizeBytes: archivo.size,
-      mimeType: archivo.type,
+      mimeType,
       opportunityId: detalle.id,
       organizationId: detalle.organization.id,
       uploadedById: session.userId,
@@ -143,11 +126,19 @@ export async function subirDocumento(
  * El alcance ya se aplicó al cargar el documento por `lib/scope`: si llegó
  * hasta aquí, la sesión alcanza su oportunidad.
  */
-export async function urlDeDescarga(storageKey: string): Promise<ResultadoAccion<{ url: string }>> {
+export async function urlDeDescarga(documento: {
+  storageKey: string;
+  name: string;
+}): Promise<ResultadoAccion<{ url: string }>> {
   const supabase = createServiceRoleClient();
   const { data, error } = await supabase.storage
     .from(BUCKET)
-    .createSignedUrl(storageKey, VIGENCIA_DE_LA_FIRMA);
+    // Un correo (§89) baja con su nombre original; lo demás se abre como siempre.
+    .createSignedUrl(
+      documento.storageKey,
+      VIGENCIA_DE_LA_FIRMA,
+      esCorreo(documento.name) ? { download: documento.name } : undefined,
+    );
 
   if (error || !data) {
     return falla("CONFLICTO", `No se pudo abrir el archivo: ${error?.message ?? "sin respuesta"}`);
@@ -187,13 +178,4 @@ export async function quitarDocumento(
   await prisma.document.deleteMany({ where: { id: documentId, opportunityId: detalle.id } });
   await anotarCambio(prisma, detalle.id);
   return ok(null);
-}
-
-/** Deja el nombre utilizable como ruta, sin perder de qué archivo se trata. */
-function sanitizar(nombre: string): string {
-  return nombre
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-zA-Z0-9._-]/g, "-")
-    .slice(0, 120);
 }

@@ -3916,3 +3916,33 @@ excepción a la inmutabilidad, y queda anotada.
   que renumera desde `CAMBIAR_FOLIO`.
 - Volver al formato anterior: el mapa inverso está en `audit_logs`, pero también hay que volver a poner el contador
   por año.
+
+## 89. Correos de Outlook (.msg) como documentos (18 de diciembre de 2026)
+
+**Qué se pidió.** En la pestaña Documentos del detalle de oportunidad, poder cargar correos descargados de Outlook,
+que son archivos `.msg`.
+
+**Decisión.**
+
+- La lista blanca salió de `document.ts` a `lib/domain/formatoDeArchivo.ts`, que es puro y tiene pruebas. Agrega el
+  `.msg` y conserva lo de antes: PDF, Office, PNG, JPEG, texto y CSV. Sigue sin aceptar HTML, SVG ni ejecutables.
+- **El `.msg` se reconoce por su extensión.** El navegador toma el tipo del registro de Windows: con Outlook instalado
+  manda `application/vnd.ms-outlook`, y sin él lo manda vacío o como `application/octet-stream`. Se acepta con
+  cualquiera de esos tres; un `.msg` que declare otro tipo se rechaza. Siempre se guarda como
+  `application/vnd.ms-outlook`.
+- **El correo baja con su nombre original** (`download` en la URL firmada), porque el nombre en el bucket lleva
+  versión y marca de tiempo. Los demás formatos se siguen abriendo como antes.
+- **El nombre en el bucket conserva la extensión** (`nombreSeguro`). Antes se cortaba a 120 caracteres a secas, y
+  un correo con asunto largo perdía el `.msg`, con lo que Windows ya no sabía con qué abrirlo. El defecto también
+  afectaba a los otros formatos.
+- El bucket `documentos` no limita tipos: en producción se revisó el 18-dic, está privado y no tiene
+  `allowed_mime_types`. No hay migración.
+
+**`.eml` también (18-dic-2026, mismo día).** Es el formato estándar (RFC 822) que descargan Gmail, Outlook en la
+web, el Outlook nuevo de Windows, Thunderbird y Apple Mail. Se trata igual que el `.msg`: se reconoce por la
+extensión, se acepta con `message/rfc822`, sin tipo o como `application/octet-stream`, y siempre se guarda como
+`message/rfc822`. Un `.msg` que declare `message/rfc822` se rechaza, y un `.eml` que declare el tipo de Outlook
+también. Se descarga como adjunto con su nombre original, lo que además evita que el HTML que puede traer un `.eml`
+se abra en el navegador desde el origen del CRM.
+
+**Qué cuesta cambiarlo.** Otro formato de correo es una entrada en `CORREOS` de `formatoDeArchivo.ts` y su prueba.

@@ -180,7 +180,8 @@ lib/domain/         reglas de negocio. Puras, con tests: quote, milestone, meddi
                     activity (registrar y editar; responsable, duración y calendario por
                     parámetro; transcripcionValida: la transcripción solo en tipos con `hasTranscript`,
                     la comparte el prospecto → §60), contact (personas y cuentas; guardarAccesoDePersona comparte y transfiere → §29),
-                    product, quoteService, milestoneService, meddicService, document,
+                    product, quoteService, milestoneService, meddicService, document (la lista blanca de formatos vive
+                    en formatoDeArchivo, puro: el correo .msg o .eml se reconoce por extensión y baja con su nombre → §89),
                     usuario, objetivo (fijar cuota), permisos (cambiarPermiso: la matriz de §5.2 editable por
                     Administración, nunca su propia columna → §40; catorce permisos, ninguno con tope → §66; la tabla se abre en lectura y la edición
                     se enciende con un botón → §43)

@@ -228,7 +228,7 @@ export async function descargarDocumentoAccion(
   const documento = await getRutaDeDocumento(session, detalle.id, documentId);
   if (!documento) return falla("AUTORIZACION", "Ese documento no está en esta oportunidad.");
 
-  const r = await urlDeDescarga(documento.storageKey);
+  const r = await urlDeDescarga(documento);
   if (!r.ok) return r;
   return ok({ url: r.datos.url });
 }
